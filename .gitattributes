@@ -1,0 +1,11 @@
+# Einheitlich LF im Repository und im Checkout – auch unter Windows mit core.autocrlf=true.
+# Grund: manifest.json enthaelt SHA-256 der Dateien (LF-Bytes), und die Skripte in prototypes/
+# laufen in WSL/Linux-Bash (CRLF wuerde sie brechen).
+* text=auto eol=lf
+
+# CSV wie vom Paket-Builder erzeugt: RFC 4180 mit CRLF (manifest.json-Hash bezieht sich darauf)
+*.csv text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
