@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0",
+  "project": "Nextcloud Metrics",
+  "package_version": "1.1",
+  "files": [
+    {
+      "path": "01-entwicklungsplan.md",
+      "bytes": 31530,
+      "sha256": "6ff7b6aa119816e22e6b310c5d0798220307c1a10d655f28103f9e39ef3c597f"
+    },
+    {
+      "path": "02-implementierungsplan.md",
+      "bytes": 82223,
+      "sha256": "555feb44117cd2081ee86098e49cd37b531d2bc3ee096f2be17c39b86a4c1528"
+    },
+    {
+      "path": "03-vorgehensplan.md",
+      "bytes": 6630,
+      "sha256": "c14f5ccb38f7ef07ff287ee05aef7397ef9077927267328ecf3e5f587e852288"
+    },
+    {
+      "path": "04-projektplan.md",
+      "bytes": 15370,
+      "sha256": "1dedb5f295448f698d63c0fabf48c6d9ccb2fff0c907bf1c67f5539105970eec"
+    },
+    {
+      "path": "05-ablaufplan.md",
+      "bytes": 18365,
+      "sha256": "a59706d73dd944d6f123a7d55758acc0258e018d6b48717e74396044a12b856d"
+    },
+    {
+      "path": "06-programmablaufplan.md",
+      "bytes": 26963,
+      "sha256": "9f0666e67631bd6e8e6670bc2da8a3199d0d0052e388bd840d5d09b011ba5711"
+    },
+    {
+      "path": "AGENT_README.md",
+      "bytes": 3444,
+      "sha256": "f91890946790838f571a4d322076bedf27fe95ce09b38f3aee2ee89231d742fc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3495,
+      "sha256": "d19e932d82ee45fb2ff63897abd82e3ad3bf3eca603f105fbd5727e0a83b5125"
+    },
+    {
+      "path": "nachweise/README.md",
+      "bytes": 3651,
+      "sha256": "4a0ac632cf9796032b88ff73eecdda50d0d326c052eee04e5fba76587dddb80d"
+    },
+    {
+      "path": "nachweise/TASK-001-versionsmatrix.md",
+      "bytes": 9555,
+      "sha256": "59c5676ad5725d2c5959ec4177c03847b0c1691d55d26960244c38d03df22c45"
+    },
+    {
+      "path": "nachweise/TASK-002-BLOCK-003-inventar.md",
+      "bytes": 7642,
+      "sha256": "3cb6f2e114b8062b64bf6520f6186563531beab5be8ebff28e98b4124a85b644"
+    },
+    {
+      "path": "nachweise/TASK-003-BLOCK-001-quota.md",
+      "bytes": 6216,
+      "sha256": "d73761483ccf4d1fb2ed40b8ec150df3a84a3224ae35b6e2a97ba755a057949c"
+    },
+    {
+      "path": "nachweise/TASK-004-BLOCK-002-koordination.md",
+      "bytes": 8236,
+      "sha256": "79b6e7122775b5f1d44ae0aa3f3155f9a144a1457034d433b02555b0128311b4"
+    },
+    {
+      "path": "nachweise/TASK-006-identitaet-lizenz-ui.md",
+      "bytes": 4778,
+      "sha256": "e9bfecd9b9d7479e37587481eefbfbb1a520e9a8d07d90afe62ac5d69686bf5d"
+    },
+    {
+      "path": "nachweise/entscheidungsbedarf.md",
+      "bytes": 7095,
+      "sha256": "55e4a9de31e01404fb6a1d7e600e5d32eb726fbadc6ade81ed3791f4dddfc1a2"
+    },
+    {
+      "path": "nachweise/pruefung/validate_package.py",
+      "bytes": 11484,
+      "sha256": "aeb6df6d4aea9d701f383a6adc49526609f58638b4bcd657a7e529a08a2bad86"
+    },
+    {
+      "path": "nachweise/testprotokoll.md",
+      "bytes": 5080,
+      "sha256": "abb2e9569eaa61ba90f6a1e8a6bf99cbb9ef8b258e76872f74a2ca3260c83fef"
+    },
+    {
+      "path": "pap/FLOW-001.dot",
+      "bytes": 1552,
+      "sha256": "35622bf19196b402752d08867155a13e55e212903e16940376380d09efef9058"
+    },
+    {
+      "path": "pap/FLOW-001.mmd",
+      "bytes": 1135,
+      "sha256": "11c404544eccd62a002df17bae64b0ed4984f9c16cd9be5c3884309ca9ad0866"
+    },
+    {
+      "path": "pap/FLOW-001.svg",
+      "bytes": 11263,
+      "sha256": "9256dca0653b9a51cfdbf69b67b7579ba201b5d35ebaea609f2f0451af6848a3"
+    },
+    {
+      "path": "pap/FLOW-002.dot",
+      "bytes": 1572,
+      "sha256": "0176188c7abe6e19528edcf9aa3072034721865394c308db14b664200fdaf106"
+    },
+    {
+      "path": "pap/FLOW-002.mmd",
+      "bytes": 1132,
+      "sha256": "9e1baf7c9df270ae6f61e88095167348b2b740fd1e001fb101f904da76f7b342"
+    },
+    {
+      "path": "pap/FLOW-002.svg",
+      "bytes": 11293,
+      "sha256": "ee9d91cc5dc747f656485b2d7f450d560be0734164c54b2ebc5fc0285ad61d2a"
+    },
+    {
+      "path": "pap/FLOW-003.dot",
+      "bytes": 1011,
+      "sha256": "61c219c56f38eb54dbd9bfa61cd913e0810c68ab2b2fde6438770aa5b133b24b"
+    },
+    {
+      "path": "pap/FLOW-003.mmd",
+      "bytes": 732,
+      "sha256": "5785a84d49f3fe73dca78605c5ecf1497c7b738156e6eff83fbcf69ab818c80b"
+    },
+    {
+      "path": "pap/FLOW-003.svg",
+      "bytes": 7554,
+      "sha256": "55f67233e560c62c19b4043291bbc2b31b31a94421ad0f9b6c96eb246fa4709e"
+    },
+    {
+      "path": "pap/FLOW-004.dot",
+      "bytes": 1416,
+      "sha256": "3d07e85e2d528388042ac0c4131afd8e069af8feb3010ecafe5470df355c804d"
+    },
+    {
+      "path": "pap/FLOW-004.mmd",
+      "bytes": 1057,
+      "sha256": "a2c6b1852cbdc838dda2056f4f688a247fa45223e5532e1be36be412cd842a7a"
+    },
+    {
+      "path": "pap/FLOW-004.svg",
+      "bytes": 10352,
+      "sha256": "8f7c8fe7e0cc83863a1b8cc095a6d14bc573a77012d55318f36eb5d4cd574a7b"
+    },
+    {
+      "path": "pap/FLOW-005.dot",
+      "bytes": 1401,
+      "sha256": "db9fd5c40bda6d788fc7f52e7dfbe0ae6e9c32cc194a14914cd89fa63ed0ab45"
+    },
+    {
+      "path": "pap/FLOW-005.mmd",
+      "bytes": 1041,
+      "sha256": "1fea11a0d5fd4255db169c380d5edf11ab322c05307da961ba078ecc22faa7be"
+    },
+    {
+      "path": "pap/FLOW-005.svg",
+      "bytes": 9947,
+      "sha256": "2638c5b42df60017d3078276fb4a449a70d7dfa512ec78100fe9c610ec9e15ab"
+    },
+    {
+      "path": "pap/FLOW-006.dot",
+      "bytes": 1553,
+      "sha256": "e072e11599408b332bafa46d2665f443186283b00a6f0597a1a51c5ce67bfed0"
+    },
+    {
+      "path": "pap/FLOW-006.mmd",
+      "bytes": 1140,
+      "sha256": "623af6b5f5f9a556e06768d0b1a8a55c720b87ced89763b293d1a108dc71001e"
+    },
+    {
+      "path": "pap/FLOW-006.svg",
+      "bytes": 10604,
+      "sha256": "22bd83d12ba00e079fa1fbea093a6eb546dcef5015e1541ffb38a0d20582d725"
+    },
+    {
+      "path": "pap/FLOW-007.dot",
+      "bytes": 1455,
+      "sha256": "3a50e190c802ddaa474f43303351706995fd8b085ace963f4b46c0116ac3a25b"
+    },
+    {
+      "path": "pap/FLOW-007.mmd",
+      "bytes": 1073,
+      "sha256": "a7aa60bdd89d3841128b807bcb6b672e40a9216f1b0ee804ba65168fd3922f91"
+    },
+    {
+      "path": "pap/FLOW-007.svg",
+      "bytes": 9537,
+      "sha256": "f4fcc4d2fb3d3151d8759a80ff29e5228e5f4654e604bb5433581113f532bdf3"
+    },
+    {
+      "path": "pap/FLOW-008.dot",
+      "bytes": 1074,
+      "sha256": "5e4cd4476c87a11a62b29d8be2b7d1aab7a45f335e88da1f7c062e4623200fb4"
+    },
+    {
+      "path": "pap/FLOW-008.mmd",
+      "bytes": 769,
+      "sha256": "3061953cf326b143d5475993b0d56a2313702e28efc73b8201ba0e8659bdeb10"
+    },
+    {
+      "path": "pap/FLOW-008.svg",
+      "bytes": 7048,
+      "sha256": "74452f6f3d2260f5cb78cdfbd97d00c7ca815fe813d055fa60297e55fd58fb09"
+    },
+    {
+      "path": "pap/FLOW-009.dot",
+      "bytes": 1363,
+      "sha256": "04eecb0ac620fe72c2ff26c8de1ec81c39ad270142898b0f3f1a188c1f8e1457"
+    },
+    {
+      "path": "pap/FLOW-009.mmd",
+      "bytes": 992,
+      "sha256": "0e28714daeaa5bf09fef6113969949b9015617cdaab7c07ac10569fd6bf5f1fb"
+    },
+    {
+      "path": "pap/FLOW-009.svg",
+      "bytes": 9669,
+      "sha256": "6cb039d0cbd505862c95f1212d320836faa55769841ba65600a05a7b38277c2a"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 169156,
+      "sha256": "92c0499bd286fb60a6169745aee22abff435f5f37e44d49292a3b14742771b41"
+    },
+    {
+      "path": "plan.schema.json",
+      "bytes": 22272,
+      "sha256": "683fcfcf65dd8d52168087699bd08bc923ff2122d8cb9a940e97234940ada702"
+    },
+    {
+      "path": "qualitaetsbericht.md",
+      "bytes": 6391,
+      "sha256": "4b5e2d962e21308195213e0beb81941e2ea2c5aea02b621f476c930d476d54bf"
+    },
+    {
+      "path": "quellen/nextcloud-metrics-konzept-v1.md",
+      "bytes": 33192,
+      "sha256": "3d35f28d5253fa0985fe5155eaaf1e757c6c56e8417b3abd968600e33ffd57ab"
+    },
+    {
+      "path": "task-order.json",
+      "bytes": 1310,
+      "sha256": "21c02eec1b92b4c70f10d9f255d20967c93f9edd22e923f610f3b9341d4105f7"
+    },
+    {
+      "path": "traceability.csv",
+      "bytes": 8723,
+      "sha256": "9b9370825bdb989e37436318fecef2f8b57a5b4f4eeb727864f007fd390dea44"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 1553,
+      "sha256": "1b1898d6c3480cbc2490321ea9e8fb8b07546806abac38751860058adc440fb7"
+    }
+  ]
+}

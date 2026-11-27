@@ -1,0 +1,33 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Quota-Batch-Request"];
+  N_002 [shape=diamond, label="Aktuell, aktiv, freie UID-Arbeit und Inventar?"];
+  N_003 [shape=oval, label="Busy / fertig / nicht zulässig"];
+  N_004 [shape=box, label="Stapel atomar beanspruchen"];
+  N_005 [shape=box, label="Nächste UID nebenwirkungsfrei lesen"];
+  N_006 [shape=diamond, label="Alle benötigten Werte ermittelbar?"];
+  N_007 [shape=box, label="Fehler markieren; alten Wert stale behalten"];
+  N_008 [shape=box, label="Finite / unlimited normalisieren; Rest berechnen"];
+  N_009 [shape=diamond, label="Weitere UID innerhalb Budget?"];
+  N_010 [shape=diamond, label="Stapel vollständig verarbeitet?"];
+  N_011 [shape=box, label="Nicht abgearbeitete UID als offen / Fehler kennzeichnen"];
+  N_012 [shape=box3d, label="Fertigen Block sicher veröffentlichen (FLOW-006)"];
+  N_013 [shape=oval, label="Batchstatus und Fortschritt"];
+  N_001 -> N_002;
+  N_002 -> N_003 [label="Nein"];
+  N_002 -> N_004 [label="Ja"];
+  N_004 -> N_005;
+  N_005 -> N_006;
+  N_006 -> N_007 [label="Nein"];
+  N_006 -> N_008 [label="Ja"];
+  N_007 -> N_009;
+  N_008 -> N_009;
+  N_009 -> N_005 [label="Ja"];
+  N_009 -> N_010 [label="Nein"];
+  N_010 -> N_011 [label="Nein"];
+  N_011 -> N_012;
+  N_010 -> N_012 [label="Ja"];
+  N_012 -> N_013;
+}

@@ -1,0 +1,68 @@
+{
+ "c1_side_effects": {
+  "identical": true,
+  "changes": {}
+ },
+ "c1_expected_mismatches": {},
+ "c1_status_counts": {
+  "ok": 10,
+  "not_initialized": 32
+ },
+ "c1_zero_for_unknown": [],
+ "c1_ms_total": 13,
+ "c1_rows": 42,
+ "crosscheck_initialized": {
+  "all_equal": true,
+  "n": 10,
+  "diffs": {}
+ },
+ "fault_unscanned": {
+  "status": "error",
+  "usedBytes": null,
+  "errorCode": "USAGE_UNSCANNED"
+ },
+ "fault_backend_down": {
+  "ldap-u01": {
+   "status": "error",
+   "usedBytes": null,
+   "errorCode": "BACKEND_UNAVAILABLE",
+   "exception": "OC\\ServerNotAvailableException"
+  },
+  "ldap-u02": {
+   "status": "error",
+   "usedBytes": null,
+   "errorCode": "BACKEND_UNAVAILABLE",
+   "exception": "OC\\ServerNotAvailableException"
+  }
+ },
+ "config_include_external": {
+  "status": "error",
+  "usedBytes": null,
+  "errorCode": "UNSUPPORTED_QUOTA_SEMANTICS"
+ },
+ "negative_getUserFolder": {
+  "result": {
+   "ok": true,
+   "started_at": "2026-11-27T22:51:20+00:00",
+   "nextcloud": "33.0.11.2",
+   "php": "8.4.28",
+   "mode": "negative",
+   "uid": "q-never-default",
+   "reference_used": 0,
+   "finished_at": "2026-11-27T22:51:20+00:00"
+  },
+  "side_effects_identical": false,
+  "changed": {
+   "preferences": 1,
+   "mounts": 1,
+   "storages": 1,
+   "filecache": 2,
+   "datadir": 2
+  },
+  "datadir_added": [
+   "q-never-default/files|d",
+   "q-never-default|d"
+  ]
+ },
+ "nextcloud": "33.0.11.2"
+}

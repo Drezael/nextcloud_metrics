@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "package_version": "1.1",
+  "validated_at": "2026-11-28",
+  "validator": "nachweise/pruefung/validate_package.py (Nachbau; Original-Builder nicht im Paket)",
+  "structural_validation": "passed",
+  "checks": [
+    "JSON schema",
+    "unique IDs and typed references",
+    "planned requirement/task/test coverage",
+    "task DAG and milestone consistency",
+    "blocker consistency",
+    "PAP start/end/branch/reachability and subprocess references",
+    "required document headings and ID coverage",
+    "traceability.csv consistency"
+  ],
+  "counts": {
+    "requirements": 23,
+    "tasks": 29,
+    "tests": 21,
+    "milestones": 8,
+    "risks": 10,
+    "blockers": 3,
+    "flows": 9,
+    "decisions": 32,
+    "sources": 2
+  },
+  "svg_rendered": [
+    "FLOW-001",
+    "FLOW-002",
+    "FLOW-003",
+    "FLOW-004",
+    "FLOW-005",
+    "FLOW-006",
+    "FLOW-007",
+    "FLOW-008",
+    "FLOW-009"
+  ],
+  "svg_note": "SVG-Dateien aus Paket 1.0 unverändert übernommen; Knoten/Kanten seit 1.0 unverändert (nur Flow-Beschreibungen geändert).",
+  "warnings": [
+    "FLOW-001: loop present; termination and correctness require semantic review",
+    "FLOW-004: loop present; termination and correctness require semantic review",
+    "FLOW-005: loop present; termination and correctness require semantic review",
+    "Open decisions exist; verify material decisions are recorded as blockers"
+  ],
+  "errors": [],
+  "semantic_review": "See qualitaetsbericht.md; this script does not verify correctness, implementation, or approval."
+}

@@ -1,0 +1,35 @@
+{
+    "ok": true,
+    "started_at": "2026-11-27T22:39:57+00:00",
+    "nextcloud": "33.0.11.2",
+    "php": "8.4.28",
+    "db_type": "mysql",
+    "db_version": "11.4.13-MariaDB-ubu2404-log",
+    "memcache.local": "\\OC\\Memcache\\APCu",
+    "memcache.distributed": null,
+    "memcache.locking": null,
+    "filelocking.enabled": true,
+    "filelocking.ttl": null,
+    "cacheFactory.isAvailable": true,
+    "cacheFactory.isLocalCacheAvailable": true,
+    "distributed_class": "OC\\Memcache\\APCu",
+    "locking_class": "OC\\Memcache\\NullCache",
+    "lockingProvider": "OC\\Lock\\DBLockingProvider",
+    "user_backends": [
+        "OC\\User\\Database"
+    ],
+    "max_execution_time_cli": "3600",
+    "apc.enable_cli": "1",
+    "extensions": [
+        "curl",
+        "pdo_sqlite",
+        "apcu",
+        "gmp",
+        "imagick",
+        "ldap",
+        "pdo_mysql",
+        "pdo_pgsql",
+        "redis"
+    ],
+    "finished_at": "2026-11-27T22:39:57+00:00"
+}

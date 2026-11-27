@@ -1,0 +1,37 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Ergebnis übernehmen"];
+  N_002 [shape=diamond, label="Schema und Ergebnis gültig?"];
+  N_003 [shape=box, label="Gültiges Fehlerresultat vorbereiten"];
+  N_004 [shape=box, label="Unveränderlichen Ergebnisblock vorbereiten"];
+  N_005 [shape=box, label="Kurze Sperre; aktuellen Zustand lesen"];
+  N_006 [shape=diamond, label="Generation aktuell und Rechte gültig?"];
+  N_007 [shape=box, label="Alten Commit verwerfen; Lock lösen"];
+  N_008 [shape=oval, label="STALE / abgewiesen"];
+  N_009 [shape=diamond, label="Claim bereits veröffentlicht?"];
+  N_010 [shape=box, label="Vorhandenen Status zurückgeben; Lock lösen"];
+  N_011 [shape=oval, label="Idempotent"];
+  N_012 [shape=diamond, label="Claim/Revision gültig und Block lesbar?"];
+  N_013 [shape=box, label="Commit ablehnen / Fehlerstatus; Lock lösen"];
+  N_014 [shape=oval, label="Commitfehler"];
+  N_015 [shape=box, label="Referenz, Fortschritt, Claimstatus atomar publizieren; Lock lösen"];
+  N_016 [shape=oval, label="Resultat sichtbar"];
+  N_001 -> N_002;
+  N_002 -> N_003 [label="Nein"];
+  N_002 -> N_004 [label="Ja"];
+  N_003 -> N_005;
+  N_004 -> N_005;
+  N_005 -> N_006;
+  N_006 -> N_007 [label="Nein"];
+  N_007 -> N_008;
+  N_006 -> N_009 [label="Ja"];
+  N_009 -> N_010 [label="Ja"];
+  N_010 -> N_011;
+  N_009 -> N_012 [label="Nein"];
+  N_012 -> N_013 [label="Nein"];
+  N_013 -> N_014;
+  N_012 -> N_015 [label="Ja"];
+  N_015 -> N_016;
+}

@@ -1,0 +1,422 @@
+{
+ "P1": {
+  "safety": {
+   "ok": true,
+   "started_at": "2026-11-27T23:07:30+00:00",
+   "nextcloud": "35.0.3.2",
+   "php": "8.5.13",
+   "action": "safety",
+   "store": "appdata-ab",
+   "host": "e4fb46d071b9",
+   "pid": 4157,
+   "lockingProvider": "OC\\Lock\\DBLockingProvider",
+   "safe": true,
+   "provider": "OC\\Lock\\DBLockingProvider",
+   "finished_at": "2026-11-27T23:07:30+00:00"
+  },
+  "appdata": {
+   "T1_start_race": {
+    "results": {
+     "START": 1,
+     "JOIN": 15
+    },
+    "distinct_generations": 1,
+    "providers": [
+     "OC\\Lock\\DBLockingProvider"
+    ],
+    "hosts": [
+     "e4d48552fe06",
+     "e4fb46d071b9"
+    ],
+    "pass": true
+   },
+   "T2_claim_race_same_work": {
+    "results": {
+     "NO_FREE_WORK": 15,
+     "CLAIMED": 1
+    },
+    "pass": true
+   },
+   "T3_batch_claims": {
+    "claims_total": 9,
+    "distinct": 9,
+    "commit_results": [
+     "COMMITTED"
+    ],
+    "per_work_claim_count": {
+     "W1": 1,
+     "W2": 1,
+     "W3": 1,
+     "W4": 1,
+     "W5": 1,
+     "W6": 1,
+     "W7": 1,
+     "W8": 1,
+     "W9": 1,
+     "W10": 1
+    },
+    "states": {
+     "W1": "claimed",
+     "W2": "done",
+     "W3": "done",
+     "W4": "done",
+     "W5": "done",
+     "W6": "done",
+     "W7": "done",
+     "W8": "done",
+     "W9": "done",
+     "W10": "done"
+    },
+    "pass": true
+   },
+   "T4_fencing": {
+    "old_claim": "CLAIMED",
+    "old_commit_after_lease": "REJECTED_FOREIGN_OR_DONE",
+    "early_takeover_before_grace": "NO_FREE_WORK",
+    "takeover_after_grace": "CLAIMED",
+    "takeover_commit": "COMMITTED",
+    "pass": true
+   },
+   "T4b_restart_after_abandon": {
+    "sequence": [
+     {
+      "server_t": 1795820895,
+      "deadline": 1795820894,
+      "drain_end": 1795820897,
+      "result": "BUSY_DRAIN"
+     },
+     {
+      "server_t": 1795820898,
+      "deadline": 1795820894,
+      "drain_end": 1795820897,
+      "result": "START"
+     }
+    ],
+    "pass": true
+   }
+  },
+  "appconfig": {
+   "T1_start_race": {
+    "results": {
+     "START": 1,
+     "JOIN": 15
+    },
+    "distinct_generations": 1,
+    "providers": [
+     "OC\\Lock\\DBLockingProvider"
+    ],
+    "hosts": [
+     "e4d48552fe06",
+     "e4fb46d071b9"
+    ],
+    "pass": true
+   },
+   "T2_claim_race_same_work": {
+    "results": {
+     "NO_FREE_WORK": 15,
+     "CLAIMED": 1
+    },
+    "pass": true
+   },
+   "T3_batch_claims": {
+    "claims_total": 9,
+    "distinct": 9,
+    "commit_results": [
+     "COMMITTED"
+    ],
+    "per_work_claim_count": {
+     "W1": 1,
+     "W2": 1,
+     "W3": 1,
+     "W4": 1,
+     "W5": 1,
+     "W6": 1,
+     "W7": 1,
+     "W8": 1,
+     "W9": 1,
+     "W10": 1
+    },
+    "states": {
+     "W1": "claimed",
+     "W2": "done",
+     "W3": "done",
+     "W4": "done",
+     "W5": "done",
+     "W6": "done",
+     "W7": "done",
+     "W8": "done",
+     "W9": "done",
+     "W10": "done"
+    },
+    "pass": true
+   },
+   "T4_fencing": {
+    "old_claim": "CLAIMED",
+    "old_commit_after_lease": "REJECTED_FOREIGN_OR_DONE",
+    "early_takeover_before_grace": "NO_FREE_WORK",
+    "takeover_after_grace": "CLAIMED",
+    "takeover_commit": "COMMITTED",
+    "pass": true
+   },
+   "T4b_restart_after_abandon": {
+    "sequence": [
+     {
+      "server_t": 1795820916,
+      "deadline": 1795820913,
+      "drain_end": 1795820916,
+      "result": "BUSY_DRAIN"
+     },
+     {
+      "server_t": 1795820917,
+      "deadline": 1795820913,
+      "drain_end": 1795820916,
+      "result": "START"
+     }
+    ],
+    "pass": true
+   }
+  },
+  "T5_crash_with_lock": {
+   "blocked_attempts": 21,
+   "lock_free_without_cleanup_after_s": null,
+   "ttl_s": 15,
+   "acquired_after_core_cleanup_job": true,
+   "cleanup_job_output": "  timed\n\nLast checked:         2026-11-27T22:38:31+00:00\nReserved at:          -\nLast executed:        2026-11-27T23:09:04+00:00\nLast duration:        0\nNext execution:       2026-11-27T23:14:04+00:00",
+   "pass": true
+  },
+  "T6_partial_write": {
+   "rev_before": 1,
+   "faulty_claim_reported": "CLAIMED",
+   "rev_after_crash_read": 1,
+   "w1_after_crash": "pending",
+   "reclaim_after_recovery": "CLAIMED",
+   "rev_final": 2,
+   "pass": true
+  }
+ },
+ "P2": {
+  "safety": {
+   "ok": true,
+   "started_at": "2026-11-27T23:09:10+00:00",
+   "nextcloud": "35.0.3.2",
+   "php": "8.5.13",
+   "action": "safety",
+   "store": "appdata-ab",
+   "host": "e4fb46d071b9",
+   "pid": 5316,
+   "lockingProvider": "OC\\Lock\\MemcacheLockingProvider",
+   "safe": true,
+   "provider": "OC\\Lock\\MemcacheLockingProvider",
+   "finished_at": "2026-11-27T23:09:10+00:00"
+  },
+  "appdata": {
+   "T1_start_race": {
+    "results": {
+     "START": 1,
+     "JOIN": 15
+    },
+    "distinct_generations": 1,
+    "providers": [
+     "OC\\Lock\\MemcacheLockingProvider"
+    ],
+    "hosts": [
+     "e4d48552fe06",
+     "e4fb46d071b9"
+    ],
+    "pass": true
+   },
+   "T2_claim_race_same_work": {
+    "results": {
+     "NO_FREE_WORK": 15,
+     "CLAIMED": 1
+    },
+    "pass": true
+   },
+   "T3_batch_claims": {
+    "claims_total": 9,
+    "distinct": 9,
+    "commit_results": [
+     "COMMITTED"
+    ],
+    "per_work_claim_count": {
+     "W1": 1,
+     "W2": 1,
+     "W3": 1,
+     "W4": 1,
+     "W5": 1,
+     "W6": 1,
+     "W7": 1,
+     "W8": 1,
+     "W9": 1,
+     "W10": 1
+    },
+    "states": {
+     "W1": "claimed",
+     "W2": "done",
+     "W3": "done",
+     "W4": "done",
+     "W5": "done",
+     "W6": "done",
+     "W7": "done",
+     "W8": "done",
+     "W9": "done",
+     "W10": "done"
+    },
+    "pass": true
+   },
+   "T4_fencing": {
+    "old_claim": "CLAIMED",
+    "old_commit_after_lease": "REJECTED_FOREIGN_OR_DONE",
+    "early_takeover_before_grace": "NO_FREE_WORK",
+    "takeover_after_grace": "CLAIMED",
+    "takeover_commit": "COMMITTED",
+    "pass": true
+   },
+   "T4b_restart_after_abandon": {
+    "sequence": [
+     {
+      "server_t": 1795820995,
+      "deadline": 1795820994,
+      "drain_end": 1795820997,
+      "result": "BUSY_DRAIN"
+     },
+     {
+      "server_t": 1795820998,
+      "deadline": 1795820994,
+      "drain_end": 1795820997,
+      "result": "START"
+     }
+    ],
+    "pass": true
+   }
+  },
+  "appconfig": {
+   "T1_start_race": {
+    "results": {
+     "START": 1,
+     "JOIN": 15
+    },
+    "distinct_generations": 1,
+    "providers": [
+     "OC\\Lock\\MemcacheLockingProvider"
+    ],
+    "hosts": [
+     "e4d48552fe06",
+     "e4fb46d071b9"
+    ],
+    "pass": true
+   },
+   "T2_claim_race_same_work": {
+    "results": {
+     "NO_FREE_WORK": 15,
+     "CLAIMED": 1
+    },
+    "pass": true
+   },
+   "T3_batch_claims": {
+    "claims_total": 9,
+    "distinct": 9,
+    "commit_results": [
+     "COMMITTED"
+    ],
+    "per_work_claim_count": {
+     "W1": 1,
+     "W2": 1,
+     "W3": 1,
+     "W4": 1,
+     "W5": 1,
+     "W6": 1,
+     "W7": 1,
+     "W8": 1,
+     "W9": 1,
+     "W10": 1
+    },
+    "states": {
+     "W1": "claimed",
+     "W2": "done",
+     "W3": "done",
+     "W4": "done",
+     "W5": "done",
+     "W6": "done",
+     "W7": "done",
+     "W8": "done",
+     "W9": "done",
+     "W10": "done"
+    },
+    "pass": true
+   },
+   "T4_fencing": {
+    "old_claim": "CLAIMED",
+    "old_commit_after_lease": "REJECTED_FOREIGN_OR_DONE",
+    "early_takeover_before_grace": "NO_FREE_WORK",
+    "takeover_after_grace": "CLAIMED",
+    "takeover_commit": "COMMITTED",
+    "pass": true
+   },
+   "T4b_restart_after_abandon": {
+    "sequence": [
+     {
+      "server_t": 1795821016,
+      "deadline": 1795821013,
+      "drain_end": 1795821016,
+      "result": "BUSY_DRAIN"
+     },
+     {
+      "server_t": 1795821017,
+      "deadline": 1795821013,
+      "drain_end": 1795821016,
+      "result": "START"
+     }
+    ],
+    "pass": true
+   }
+  },
+  "T5_crash_with_lock": {
+   "blocked_attempts": 13,
+   "lock_free_without_cleanup_after_s": 15.8,
+   "ttl_s": 15,
+   "acquired_after_core_cleanup_job": null,
+   "cleanup_job_output": null,
+   "pass": true
+  },
+  "T7_eviction_appdata": {
+   "payload_before": true,
+   "payload_after_flush": false,
+   "control_generation_kept": true,
+   "start_after_flush": "JOIN",
+   "pass": true
+  },
+  "T7_eviction_appconfig": {
+   "payload_before": true,
+   "payload_after_flush": false,
+   "control_generation_kept": true,
+   "start_after_flush": "JOIN",
+   "pass": true
+  }
+ },
+ "P3": {
+  "safety": {
+   "ok": true,
+   "started_at": "2026-11-27T23:10:38+00:00",
+   "nextcloud": "35.0.3.2",
+   "php": "8.5.13",
+   "action": "safety",
+   "store": "appdata-ab",
+   "host": "e4fb46d071b9",
+   "pid": 6453,
+   "lockingProvider": "OC\\Lock\\NoopLockingProvider",
+   "safe": false,
+   "reason": "FILELOCKING_DISABLED",
+   "finished_at": "2026-11-27T23:10:38+00:00"
+  },
+  "start_with_guard": {
+   "result": "BLOCKED",
+   "reason": "FILELOCKING_DISABLED"
+  },
+  "without_guard_start_race": {
+   "START": 1,
+   "JOIN": 15
+  },
+  "pass": true
+ }
+}

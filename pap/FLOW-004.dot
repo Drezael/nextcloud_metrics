@@ -1,0 +1,34 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Inventar / Count angefordert"];
+  N_002 [shape=box, label="Backend-Abdeckung / gespeicherten Cursor laden oder initialisieren"];
+  N_003 [shape=box, label="Nächste begrenzte Seite lesen"];
+  N_004 [shape=diamond, label="Seite gültig und Fortschritt?"];
+  N_005 [shape=box, label="Unvollständig / Fehler markieren"];
+  N_006 [shape=box, label="UIDs deduplizieren und Inventarblock speichern"];
+  N_007 [shape=diamond, label="Alle Backends vollständig?"];
+  N_008 [shape=diamond, label="Weitere Seite im Requestbudget?"];
+  N_009 [shape=box, label="Count = eindeutige UID-Anzahl; vollständig markieren"];
+  N_010 [shape=box3d, label="Resultat / Inventar publizieren (FLOW-006)"];
+  N_011 [shape=oval, label="Inventarstatus"];
+  N_012 [shape=diamond, label="Gesamtbudget und Generation gültig?"];
+  N_013 [shape=box, label="Cursor und Blöcke als running sichern"];
+  N_001 -> N_002;
+  N_002 -> N_003;
+  N_003 -> N_004;
+  N_004 -> N_005 [label="Nein"];
+  N_005 -> N_010;
+  N_004 -> N_006 [label="Ja"];
+  N_006 -> N_007;
+  N_007 -> N_009 [label="Ja"];
+  N_007 -> N_008 [label="Nein"];
+  N_008 -> N_003 [label="Ja"];
+  N_008 -> N_012 [label="Nein"];
+  N_009 -> N_010;
+  N_010 -> N_011;
+  N_012 -> N_013 [label="Ja"];
+  N_012 -> N_005 [label="Nein"];
+  N_013 -> N_010;
+}

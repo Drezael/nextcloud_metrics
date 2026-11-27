@@ -1,0 +1,32 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Cache-Status lesen"];
+  N_002 [shape=diamond, label="Aktive Generation mit festem Backend?"];
+  N_003 [shape=box, label="Gebundenes Backend verwenden"];
+  N_004 [shape=diamond, label="Geeigneter gemeinsamer Cache?"];
+  N_005 [shape=box, label="Nextcloud Cache verwenden"];
+  N_006 [shape=box, label="AppData-Fallback prüfen / auswählen"];
+  N_007 [shape=diamond, label="Manifest und referenzierte Blöcke lesbar?"];
+  N_008 [shape=parallelogram, label="Vorhandene konsistente Teilwerte; Cache ungültig"];
+  N_009 [shape=diamond, label="Letzter vollständiger Erfolg <=900 s und kein späterer Fehler?"];
+  N_010 [shape=parallelogram, label="Daten frisch anzeigen"];
+  N_011 [shape=parallelogram, label="Alte Daten mit Status anzeigen; Cache ungültig"];
+  N_012 [shape=oval, label="Cache-Status; sichere Startfähigkeit separat"];
+  N_001 -> N_002;
+  N_002 -> N_003 [label="Ja"];
+  N_002 -> N_004 [label="Nein"];
+  N_003 -> N_007;
+  N_004 -> N_005 [label="Ja"];
+  N_004 -> N_006 [label="Nein"];
+  N_005 -> N_007;
+  N_006 -> N_007;
+  N_007 -> N_008 [label="Nein"];
+  N_008 -> N_012;
+  N_007 -> N_009 [label="Ja"];
+  N_009 -> N_010 [label="Ja"];
+  N_009 -> N_011 [label="Nein"];
+  N_010 -> N_012;
+  N_011 -> N_012;
+}

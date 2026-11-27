@@ -1,0 +1,28 @@
+flowchart TD
+    N_001(["Cache-Status lesen"])
+    N_002{"Aktive Generation mit festem Backend?"}
+    N_003["Gebundenes Backend verwenden"]
+    N_004{"Geeigneter gemeinsamer Cache?"}
+    N_005["Nextcloud Cache verwenden"]
+    N_006["AppData-Fallback prüfen / auswählen"]
+    N_007{"Manifest und referenzierte Blöcke lesbar?"}
+    N_008[/"Vorhandene konsistente Teilwerte; Cache ungültig"/]
+    N_009{"Letzter vollständiger Erfolg #60;=900 s und kein späterer Fehler?"}
+    N_010[/"Daten frisch anzeigen"/]
+    N_011[/"Alte Daten mit Status anzeigen; Cache ungültig"/]
+    N_012(["Cache-Status; sichere Startfähigkeit separat"])
+    N_001 --> N_002
+    N_002 -->|"Ja"| N_003
+    N_002 -->|"Nein"| N_004
+    N_003 --> N_007
+    N_004 -->|"Ja"| N_005
+    N_004 -->|"Nein"| N_006
+    N_005 --> N_007
+    N_006 --> N_007
+    N_007 -->|"Nein"| N_008
+    N_008 --> N_012
+    N_007 -->|"Ja"| N_009
+    N_009 -->|"Ja"| N_010
+    N_009 -->|"Nein"| N_011
+    N_010 --> N_012
+    N_011 --> N_012

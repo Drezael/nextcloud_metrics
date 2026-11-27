@@ -1,0 +1,509 @@
+{
+ "nc33": {
+  "nextcloud": "33.0.11.2",
+  "php": "8.4.28",
+  "probe_ok": [
+   true,
+   true,
+   true
+  ],
+  "E2_complete_flag": true,
+  "E2_unique": 42,
+  "expected_unique": 42,
+  "E2_equals_expected": true,
+  "E2_missing": [],
+  "E2_unexpected": [],
+  "E2_run1_equals_run2": true,
+  "E2_verification_pass_equal": true,
+  "E2_anomalies": [],
+  "ldap_collision_mapped_as": [
+   "l-active1_9142"
+  ],
+  "E1_search_unique": 42,
+  "E1_missing_count": 0,
+  "E1_duplicates": 0,
+  "E3_unique": 42,
+  "E3_missing": [],
+  "countUsers": {
+   "Database": 16,
+   "LDAP": 26
+  },
+  "countUsersTotal": 42,
+  "disabled_expected_seen": true,
+  "disabled_seen": [
+   "l-disabled-init",
+   "l-disabled-never",
+   "ldap-u25"
+  ],
+  "never_logged_in_count": 33,
+  "side_effects_run1": {
+   "preferences": {
+    "added_count": 154,
+    "removed_count": 0
+   },
+   "accounts": {
+    "added_count": 26,
+    "removed_count": 0
+   },
+   "ldap_user_mapping": {
+    "added_count": 26,
+    "removed_count": 0
+   }
+  },
+  "admin_disable_changes": {
+   "preferences": [
+    "ldap-u25\tcore\tenabled\tfalse"
+   ]
+  },
+  "side_effects_run2_identical": true,
+  "side_effects_faults_identical": true,
+  "fault_scenarios": {
+   "F1_no_count_support": {
+    "complete_flag": true,
+    "accepted_as_complete": true,
+    "verification_pass_equal": true,
+    "anomalies": [],
+    "scenario_uids": [
+     "nc-a",
+     "nc-b",
+     "nc-c",
+     "nc-d",
+     "nc-e",
+     "nc-f",
+     "nc-g",
+     "nc-h",
+     "nc-i"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F2_duplicate_uid_across_backends": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "UID 'l-active2' in mehreren Backends: OC\\User\\Database,DuplicateUidBackend"
+    ],
+    "scenario_uids": [
+     "dup-x"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F3_unstable_overlapping_pages": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "OverlappingPagesBackend: UID mehrfach im selben Backend (instabile Paginierung) 'ov-04'"
+    ],
+    "scenario_uids": [
+     "ov-01",
+     "ov-02",
+     "ov-03",
+     "ov-04",
+     "ov-05",
+     "ov-06",
+     "ov-07",
+     "ov-08",
+     "ov-09",
+     "ov-10",
+     "ov-11",
+     "ov-12"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F4_backend_failure_page2": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "FailingBackend: Ausnahme beim Abruf von Seite 2: RuntimeException"
+    ],
+    "scenario_uids": [
+     "fb-01",
+     "fb-02",
+     "fb-03",
+     "fb-04"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F5_change_during_paging": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "UID 'ch-01' nicht ueber IUserManager::get aufloesbar"
+    ],
+    "scenario_uids": [
+     "ch-01",
+     "ch-02",
+     "ch-03",
+     "ch-04",
+     "ch-06",
+     "ch-07",
+     "ch-08",
+     "ch-09",
+     "ch-10"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F6_non_string_entries": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1",
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1"
+    ],
+    "scenario_uids": [
+     "gb-01",
+     "gb-02"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   }
+  }
+ },
+ "nc34": {
+  "nextcloud": "34.0.6.2",
+  "php": "8.5.13",
+  "probe_ok": [
+   true,
+   true,
+   true
+  ],
+  "E2_complete_flag": true,
+  "E2_unique": 42,
+  "expected_unique": 42,
+  "E2_equals_expected": true,
+  "E2_missing": [],
+  "E2_unexpected": [],
+  "E2_run1_equals_run2": true,
+  "E2_verification_pass_equal": true,
+  "E2_anomalies": [],
+  "ldap_collision_mapped_as": [
+   "l-active1_6911"
+  ],
+  "E1_search_unique": 42,
+  "E1_missing_count": 0,
+  "E1_duplicates": 0,
+  "E3_unique": 42,
+  "E3_missing": [],
+  "countUsers": {
+   "Database": 16,
+   "LDAP": 26
+  },
+  "countUsersTotal": 42,
+  "disabled_expected_seen": true,
+  "disabled_seen": [
+   "l-disabled-init",
+   "l-disabled-never",
+   "ldap-u25"
+  ],
+  "never_logged_in_count": 33,
+  "side_effects_run1": {
+   "preferences": {
+    "added_count": 154,
+    "removed_count": 0
+   },
+   "accounts": {
+    "added_count": 26,
+    "removed_count": 0
+   },
+   "ldap_user_mapping": {
+    "added_count": 26,
+    "removed_count": 0
+   }
+  },
+  "admin_disable_changes": {
+   "preferences": [
+    "ldap-u25\tcore\tenabled\tfalse"
+   ]
+  },
+  "side_effects_run2_identical": true,
+  "side_effects_faults_identical": true,
+  "fault_scenarios": {
+   "F1_no_count_support": {
+    "complete_flag": true,
+    "accepted_as_complete": true,
+    "verification_pass_equal": true,
+    "anomalies": [],
+    "scenario_uids": [
+     "nc-a",
+     "nc-b",
+     "nc-c",
+     "nc-d",
+     "nc-e",
+     "nc-f",
+     "nc-g",
+     "nc-h",
+     "nc-i"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F2_duplicate_uid_across_backends": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "UID 'l-active2' in mehreren Backends: OC\\User\\Database,DuplicateUidBackend"
+    ],
+    "scenario_uids": [
+     "dup-x"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F3_unstable_overlapping_pages": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "OverlappingPagesBackend: UID mehrfach im selben Backend (instabile Paginierung) 'ov-04'"
+    ],
+    "scenario_uids": [
+     "ov-01",
+     "ov-02",
+     "ov-03",
+     "ov-04",
+     "ov-05",
+     "ov-06",
+     "ov-07",
+     "ov-08",
+     "ov-09",
+     "ov-10",
+     "ov-11",
+     "ov-12"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F4_backend_failure_page2": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "FailingBackend: Ausnahme beim Abruf von Seite 2: RuntimeException"
+    ],
+    "scenario_uids": [
+     "fb-01",
+     "fb-02",
+     "fb-03",
+     "fb-04"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F5_change_during_paging": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "UID 'ch-01' nicht ueber IUserManager::get aufloesbar"
+    ],
+    "scenario_uids": [
+     "ch-01",
+     "ch-02",
+     "ch-03",
+     "ch-04",
+     "ch-06",
+     "ch-07",
+     "ch-08",
+     "ch-09",
+     "ch-10"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F6_non_string_entries": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1",
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1"
+    ],
+    "scenario_uids": [
+     "gb-01",
+     "gb-02"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   }
+  }
+ },
+ "nc35": {
+  "nextcloud": "35.0.3.2",
+  "php": "8.5.13",
+  "probe_ok": [
+   true,
+   true,
+   true
+  ],
+  "E2_complete_flag": true,
+  "E2_unique": 42,
+  "expected_unique": 42,
+  "E2_equals_expected": true,
+  "E2_missing": [],
+  "E2_unexpected": [],
+  "E2_run1_equals_run2": true,
+  "E2_verification_pass_equal": true,
+  "E2_anomalies": [],
+  "ldap_collision_mapped_as": [
+   "l-active1_4686"
+  ],
+  "E1_search_unique": 42,
+  "E1_missing_count": 0,
+  "E1_duplicates": 0,
+  "E3_unique": 42,
+  "E3_missing": [],
+  "countUsers": {
+   "Database": 16,
+   "LDAP": 26
+  },
+  "countUsersTotal": 42,
+  "disabled_expected_seen": true,
+  "disabled_seen": [
+   "l-disabled-init",
+   "l-disabled-never",
+   "ldap-u25"
+  ],
+  "never_logged_in_count": 33,
+  "side_effects_run1": {
+   "preferences": {
+    "added_count": 154,
+    "removed_count": 0
+   },
+   "accounts": {
+    "added_count": 26,
+    "removed_count": 0
+   },
+   "ldap_user_mapping": {
+    "added_count": 26,
+    "removed_count": 0
+   }
+  },
+  "admin_disable_changes": {
+   "preferences": [
+    "ldap-u25\tcore\tenabled\tfalse"
+   ]
+  },
+  "side_effects_run2_identical": true,
+  "side_effects_faults_identical": true,
+  "fault_scenarios": {
+   "F1_no_count_support": {
+    "complete_flag": true,
+    "accepted_as_complete": true,
+    "verification_pass_equal": true,
+    "anomalies": [],
+    "scenario_uids": [
+     "nc-a",
+     "nc-b",
+     "nc-c",
+     "nc-d",
+     "nc-e",
+     "nc-f",
+     "nc-g",
+     "nc-h",
+     "nc-i"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F2_duplicate_uid_across_backends": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "UID 'l-active2' in mehreren Backends: OC\\User\\Database,DuplicateUidBackend"
+    ],
+    "scenario_uids": [
+     "dup-x"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F3_unstable_overlapping_pages": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "OverlappingPagesBackend: UID mehrfach im selben Backend (instabile Paginierung) 'ov-04'"
+    ],
+    "scenario_uids": [
+     "ov-01",
+     "ov-02",
+     "ov-03",
+     "ov-04",
+     "ov-05",
+     "ov-06",
+     "ov-07",
+     "ov-08",
+     "ov-09",
+     "ov-10",
+     "ov-11",
+     "ov-12"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F4_backend_failure_page2": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "FailingBackend: Ausnahme beim Abruf von Seite 2: RuntimeException"
+    ],
+    "scenario_uids": [
+     "fb-01",
+     "fb-02",
+     "fb-03",
+     "fb-04"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F5_change_during_paging": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": false,
+    "anomalies": [
+     "UID 'ch-01' nicht ueber IUserManager::get aufloesbar"
+    ],
+    "scenario_uids": [
+     "ch-01",
+     "ch-02",
+     "ch-03",
+     "ch-04",
+     "ch-06",
+     "ch-07",
+     "ch-08",
+     "ch-09",
+     "ch-10"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   },
+   "F6_non_string_entries": {
+    "complete_flag": false,
+    "accepted_as_complete": false,
+    "verification_pass_equal": true,
+    "anomalies": [
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1",
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1"
+    ],
+    "scenario_uids": [
+     "gb-01",
+     "gb-02"
+    ],
+    "countUsersTotal": 42,
+    "count_equals_unique": false
+   }
+  }
+ }
+}

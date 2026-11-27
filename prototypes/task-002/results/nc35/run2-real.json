@@ -1,0 +1,402 @@
+{
+ "ok": true,
+ "started_at": "2026-11-27T22:49:48+00:00",
+ "nextcloud": "35.0.3.2",
+ "php": "8.5.13",
+ "mode": "real",
+ "page_size": 7,
+ "backends": [
+  "OC\\User\\Database (Database)",
+  "OCA\\User_LDAP\\User_Proxy (LDAP)"
+ ],
+ "E2_backend_cursor": {
+  "complete": true,
+  "unique": 42,
+  "uids": [
+   "admin",
+   "l-active1",
+   "l-active1_4686",
+   "l-active2",
+   "l-disabled-init",
+   "l-disabled-never",
+   "l-never1",
+   "l-never2",
+   "l-never3",
+   "ldap-u01",
+   "ldap-u02",
+   "ldap-u03",
+   "ldap-u04",
+   "ldap-u05",
+   "ldap-u06",
+   "ldap-u07",
+   "ldap-u08",
+   "ldap-u09",
+   "ldap-u10",
+   "ldap-u11",
+   "ldap-u12",
+   "ldap-u13",
+   "ldap-u14",
+   "ldap-u15",
+   "ldap-u16",
+   "ldap-u17",
+   "ldap-u18",
+   "ldap-u19",
+   "ldap-u20",
+   "ldap-u21",
+   "ldap-u22",
+   "ldap-u23",
+   "ldap-u24",
+   "ldap-u25",
+   "q-default",
+   "q-finite",
+   "q-never-default",
+   "q-never-finite",
+   "q-never-unlimited",
+   "q-over",
+   "q-unlimited",
+   "q-zero"
+  ],
+  "duplicates_across_backends": [],
+  "backends": [
+   {
+    "index": 0,
+    "class": "OC\\User\\Database",
+    "pages": 3,
+    "uids": 16,
+    "ended": true
+   },
+   {
+    "index": 1,
+    "class": "OCA\\User_LDAP\\User_Proxy",
+    "pages": 4,
+    "uids": 26,
+    "ended": true
+   }
+  ],
+  "anomalies": [],
+  "ms": 27
+ },
+ "E2_verification_pass_equal": true,
+ "E2_rows": {
+  "admin": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819114,
+   "displayName": "admin"
+  },
+  "l-active1": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819449,
+   "displayName": "Fixture l-active1"
+  },
+  "l-active1_4686": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP Collision"
+  },
+  "l-active2": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819450,
+   "displayName": "Fixture l-active2"
+  },
+  "l-disabled-init": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": false,
+   "lastLogin": 1795819450,
+   "displayName": "Fixture l-disabled-init"
+  },
+  "l-disabled-never": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": false,
+   "lastLogin": 0,
+   "displayName": "Fixture l-disabled-never"
+  },
+  "l-never1": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture l-never1"
+  },
+  "l-never2": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture l-never2"
+  },
+  "l-never3": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture l-never3"
+  },
+  "ldap-u01": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 01"
+  },
+  "ldap-u02": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 02"
+  },
+  "ldap-u03": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 03"
+  },
+  "ldap-u04": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 04"
+  },
+  "ldap-u05": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 05"
+  },
+  "ldap-u06": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 06"
+  },
+  "ldap-u07": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 07"
+  },
+  "ldap-u08": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 08"
+  },
+  "ldap-u09": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 09"
+  },
+  "ldap-u10": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 10"
+  },
+  "ldap-u11": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 11"
+  },
+  "ldap-u12": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 12"
+  },
+  "ldap-u13": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 13"
+  },
+  "ldap-u14": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 14"
+  },
+  "ldap-u15": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 15"
+  },
+  "ldap-u16": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 16"
+  },
+  "ldap-u17": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 17"
+  },
+  "ldap-u18": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 18"
+  },
+  "ldap-u19": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 19"
+  },
+  "ldap-u20": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 20"
+  },
+  "ldap-u21": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 21"
+  },
+  "ldap-u22": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 22"
+  },
+  "ldap-u23": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 23"
+  },
+  "ldap-u24": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "LDAP User 24"
+  },
+  "ldap-u25": {
+   "resolved": true,
+   "backend": "LDAP",
+   "enabled": false,
+   "lastLogin": 0,
+   "displayName": "LDAP User 25"
+  },
+  "q-default": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819451,
+   "displayName": "Fixture q-default"
+  },
+  "q-finite": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819451,
+   "displayName": "Fixture q-finite"
+  },
+  "q-never-default": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture q-never-default"
+  },
+  "q-never-finite": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture q-never-finite"
+  },
+  "q-never-unlimited": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 0,
+   "displayName": "Fixture q-never-unlimited"
+  },
+  "q-over": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819452,
+   "displayName": "Fixture q-over"
+  },
+  "q-unlimited": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819453,
+   "displayName": "Fixture q-unlimited"
+  },
+  "q-zero": {
+   "resolved": true,
+   "backend": "Database",
+   "enabled": true,
+   "lastLogin": 1795819452,
+   "displayName": "Fixture q-zero"
+  }
+ },
+ "E1_search_paging": {
+  "unique": 42,
+  "duplicates_across_pages": 0,
+  "pages": 5,
+  "missing_vs_E2": [],
+  "ms": 3
+ },
+ "E3_callForAllUsers": {
+  "unique": 42,
+  "multi_reported": [],
+  "missing_vs_E2": [],
+  "ms": 1
+ },
+ "countUsers": {
+  "Database": 16,
+  "LDAP": 26
+ },
+ "countUsersTotal": 42,
+ "countDisabledUsers": 3,
+ "getDisabledUsers": {
+  "l-disabled-init": "l-disabled-init",
+  "l-disabled-never": "l-disabled-never",
+  "ldap-u25": "ldap-u25"
+ },
+ "count_equals_unique": true,
+ "finished_at": "2026-11-27T22:49:48+00:00"
+}

@@ -1,0 +1,45 @@
+{
+ "identical": false,
+ "changes": {
+  "preferences": {
+   "added": [
+    "q-never-default\tfiles_sharing\tuser_needs_share_refresh\t0"
+   ],
+   "removed": [],
+   "added_count": 1,
+   "removed_count": 0
+  },
+  "mounts": {
+   "added": [
+    "q-never-default\t/q-never-default/\t28\t699\tOC\\\\Files\\\\Mount\\\\LocalHomeMountProvider"
+   ],
+   "removed": [],
+   "added_count": 1,
+   "removed_count": 0
+  },
+  "storages": {
+   "added": [
+    "28\thome::q-never-default\t1"
+   ],
+   "removed": [],
+   "added_count": 1,
+   "removed_count": 0
+  },
+  "filecache": {
+   "added": [
+    "28\t\t0",
+    "28\tfiles\t0"
+   ],
+   "removed": [],
+   "added_count": 2,
+   "removed_count": 0
+  },
+  "datadir": {
+   "added": [
+    "q-never-default/files|d",
+    "q-never-default|d"
+   ],
+   "removed": []
+  }
+ }
+}

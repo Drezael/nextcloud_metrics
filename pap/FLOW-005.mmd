@@ -1,0 +1,29 @@
+flowchart TD
+    N_001(["Quota-Batch-Request"])
+    N_002{"Aktuell, aktiv, freie UID-Arbeit und Inventar?"}
+    N_003(["Busy / fertig / nicht zulässig"])
+    N_004["Stapel atomar beanspruchen"]
+    N_005["Nächste UID nebenwirkungsfrei lesen"]
+    N_006{"Alle benötigten Werte ermittelbar?"}
+    N_007["Fehler markieren; alten Wert stale behalten"]
+    N_008["Finite / unlimited normalisieren; Rest berechnen"]
+    N_009{"Weitere UID innerhalb Budget?"}
+    N_010{"Stapel vollständig verarbeitet?"}
+    N_011["Nicht abgearbeitete UID als offen / Fehler kennzeichnen"]
+    N_012[["Fertigen Block sicher veröffentlichen #40;FLOW-006#41;"]]
+    N_013(["Batchstatus und Fortschritt"])
+    N_001 --> N_002
+    N_002 -->|"Nein"| N_003
+    N_002 -->|"Ja"| N_004
+    N_004 --> N_005
+    N_005 --> N_006
+    N_006 -->|"Nein"| N_007
+    N_006 -->|"Ja"| N_008
+    N_007 --> N_009
+    N_008 --> N_009
+    N_009 -->|"Ja"| N_005
+    N_009 -->|"Nein"| N_010
+    N_010 -->|"Nein"| N_011
+    N_011 --> N_012
+    N_010 -->|"Ja"| N_012
+    N_012 --> N_013

@@ -1,0 +1,22 @@
+flowchart TD
+    N_001(["Storage-Claim erhalten"])
+    N_002["Nextcloud-Konfiguration lesen"]
+    N_003{"Unterstütztes Dateisystem?"}
+    N_004["Unsupported / Fehlerresultat"]
+    N_005["Kapazität und freien Speicher abfragen"]
+    N_006{"Numerisch, plausibel, kein Fehler?"}
+    N_007["Messfehler setzen; kein Ersatzpfad"]
+    N_008["used = total - free; Prozent falls total #62; 0"]
+    N_009[["Validiertes Resultat veröffentlichen #40;FLOW-006#41;"]]
+    N_010(["Modulstatus"])
+    N_001 --> N_002
+    N_002 --> N_003
+    N_003 -->|"Nein"| N_004
+    N_004 --> N_009
+    N_003 -->|"Ja"| N_005
+    N_005 --> N_006
+    N_006 -->|"Nein"| N_007
+    N_007 --> N_009
+    N_006 -->|"Ja"| N_008
+    N_008 --> N_009
+    N_009 --> N_010

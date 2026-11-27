@@ -1,0 +1,37 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="App öffnen / manueller Klick"];
+  N_002 [shape=diamond, label="Globaler Admin?"];
+  N_003 [shape=oval, label="Zugriff verweigert"];
+  N_004 [shape=box3d, label="Cache lesen und prüfen (FLOW-009)"];
+  N_005 [shape=parallelogram, label="Vorhandene Werte anzeigen"];
+  N_006 [shape=diamond, label="Aktiver Lauf / manuell / ungültig?"];
+  N_007 [shape=oval, label="Cache anzeigen; kein Refresh"];
+  N_008 [shape=box3d, label="Start oder Join (FLOW-002)"];
+  N_009 [shape=diamond, label="Aktive Generation erhalten?"];
+  N_010 [shape=oval, label="NOOP: Cache; sonst Fehler anzeigen"];
+  N_011 [shape=box, label="Button sperren; freie Modulclaims parallel anstoßen"];
+  N_012 [shape=box, label="Freie Claims / Status / Cache lesen"];
+  N_013 [shape=parallelogram, label="Fertige Ergebnisse und Fortschritt anzeigen"];
+  N_014 [shape=diamond, label="Terminal oder Client beendet?"];
+  N_015 [shape=box, label="Begrenzt nächsten UI-Schritt planen"];
+  N_016 [shape=oval, label="Endstatus / UI geschlossen"];
+  N_001 -> N_002;
+  N_002 -> N_003 [label="Nein"];
+  N_002 -> N_004 [label="Ja"];
+  N_004 -> N_005;
+  N_005 -> N_006;
+  N_006 -> N_007 [label="Nein"];
+  N_006 -> N_008 [label="Ja"];
+  N_008 -> N_009;
+  N_009 -> N_010 [label="Nein"];
+  N_009 -> N_011 [label="Ja"];
+  N_011 -> N_012;
+  N_012 -> N_013;
+  N_013 -> N_014;
+  N_014 -> N_015 [label="Nein"];
+  N_015 -> N_012;
+  N_014 -> N_016 [label="Ja"];
+}

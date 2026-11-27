@@ -1,0 +1,26 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Ablauf / Wiederaufnahme prüfen"];
+  N_002 [shape=box, label="Kurze Sperre; Kontrollzustand lesen"];
+  N_003 [shape=diamond, label="Aktivitätsfrist abgelaufen?"];
+  N_004 [shape=box, label="Lock lösen; laufenden Status zurückgeben"];
+  N_005 [shape=oval, label="RUNNING"];
+  N_006 [shape=box, label="Generation terminal abbrechen; Fencing setzen; alte Werte behalten"];
+  N_007 [shape=diamond, label="Alte Arbeit sicher beendet / begrenzt?"];
+  N_008 [shape=box, label="Neustart sperren; Lock lösen"];
+  N_009 [shape=oval, label="BLOCKED"];
+  N_010 [shape=box, label="Claims bereinigen; neue Generation erlauben; Lock lösen"];
+  N_011 [shape=oval, label="ABORTED / Neustart möglich"];
+  N_001 -> N_002;
+  N_002 -> N_003;
+  N_003 -> N_004 [label="Nein"];
+  N_004 -> N_005;
+  N_003 -> N_006 [label="Ja"];
+  N_006 -> N_007;
+  N_007 -> N_008 [label="Nein"];
+  N_008 -> N_009;
+  N_007 -> N_010 [label="Ja"];
+  N_010 -> N_011;
+}

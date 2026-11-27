@@ -1,0 +1,4988 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "Nextcloud Metrics",
+    "concept_version": "1.0",
+    "package_version": "1.1",
+    "language": "de",
+    "kind": "Eigenständige Nextcloud-App / Greenfield-Sollplanung",
+    "status": "provisional",
+    "scope": "Administratoren-Dashboard für physisches Dateisystem, vollständige Benutzeranzahl und Quotas; instanzweiter 15-Minuten-Cache mit AppData-Fallback, asynchrone Erfassung und strikte Vollständigkeit.",
+    "out_of_scope": [
+      "Object Storage in v1 (Provider-Vertrag vorbereitet)",
+      "Historie, Export, externe Monitoring-/OCS-API, periodische Erfassung, Hintergrundjobs",
+      "Externe Datenerfassungsdienste, Shell, rekursive Scans, direkte Core-Tabellenabfragen, eigene Cache-Datenbanktabellen",
+      "Änderung oder Initialisierung von Benutzerkonten/Verzeichnissen, Quotas, Dateien oder Instanzkonfiguration"
+    ],
+    "assumptions": [
+      "Nur übergebenes Konzept und aktueller Auftrag verwendet; keine früheren Gespräche oder Erinnerungen.",
+      "Keine vorhandene App-Codebasis; Laufzeittests bisher nur als Prototyp-/Machbarkeitsfälle (TASK-001–004, siehe nachweise/); alle neuen Pfade, DTOs und Algorithmen sind Vorschläge.",
+      "PHP/AppFramework und Vue/Nextcloud UI vorgeschlagen; konkrete Versionen und unterstützte Kombinationen werden in TASK-001 festgelegt.",
+      "Kein Budget, Team, Termin oder Kapazität vorgegeben; Aufwand und Fristen offen.",
+      "M-01/M-02 sind Machbarkeits-Gates; ohne Nachweise keine Freigabe und keine stillschweigende Anforderungsabsenkung.",
+      "Paket 1.1 (28.11.2026): Entscheidung E-01 der Produktverantwortung als DEC-031 eingearbeitet; übrige Entscheidungen E-02–E-07 offen (nachweise/entscheidungsbedarf.md)."
+    ]
+  },
+  "sources": [
+    {
+      "id": "SRC-001",
+      "title": "Nextcloud Metrics – Fachliches und technisches Konzept, v1.0",
+      "locator": "quellen/nextcloud-metrics-konzept-v1.md",
+      "description": "Vollständig übergebenes Konzept vom 27.11.2026 mit A-01–A-19, Q00–Q17, R-01–R-09, M-01–M-08 und T-01–T-15. Externe Referenzen im Konzept sind übernommene Hinweise, in diesem Planungslauf nicht erneut verifiziert."
+    },
+    {
+      "id": "SRC-002",
+      "title": "Entscheidung der Produktverantwortung zu E-01 (nie initialisierte Konten), 28.11.2026",
+      "locator": "nachweise/entscheidungsbedarf.md#e-01",
+      "description": "Im Auftragsdialog getroffene Auswahl „Eigener Status (B)“ zur Entscheidungsvorlage E-01 aus TASK-003; Grundlage: Nachweisdossier nachweise/TASK-003-BLOCK-001-quota.md."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "source_id": "A-01",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-01"
+      },
+      "title": "Eigenständige App, eigener Navigationspunkt, nur globale Administratoren",
+      "description": "Eigenständige App, eigener Navigationspunkt, nur globale Administratoren. Normalbenutzer und Gruppenadmins sehen die App nicht; direkte Requests werden verweigert.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Normalbenutzer und Gruppenadmins sehen die App nicht; direkte Requests werden verweigert",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-002",
+      "source_id": "A-02",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-02"
+      },
+      "title": "Gesamtkapazität, belegter und verfügbarer physischer Speicher",
+      "description": "Gesamtkapazität, belegter und verfügbarer physischer Speicher. Werte entsprechen der definierten Dateisystemsicht.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Werte entsprechen der definierten Dateisystemsicht",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-003",
+      "source_id": "A-03",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-03"
+      },
+      "title": "Anzahl aller Benutzer der Instanz",
+      "description": "Anzahl aller Benutzer der Instanz. Eindeutige Benutzerkennungen aller verfügbaren Backends werden berücksichtigt.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Eindeutige Benutzerkennungen aller verfügbaren Backends werden berücksichtigt",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-004",
+      "source_id": "A-04",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-04"
+      },
+      "title": "Benutzerübersicht mit ID, Anzeigename, Status, Gesamtquota, Belegung und Restquota",
+      "description": "Benutzerübersicht mit ID, Anzeigename, Status, Gesamtquota, Belegung und Restquota. Alle Felder je Benutzer sichtbar; unbekannte Werte nicht als Null dargestellt.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Alle Felder je Benutzer sichtbar; unbekannte Werte nicht als Null dargestellt; nachweislich nicht initialisierte Konten zeigen den Status „Nicht initialisiert“ statt eines Verbrauchswerts (DEC-031)",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung. Präzisierung durch DEC-031 (Entscheidung E-01, 28.11.2026)."
+    },
+    {
+      "id": "REQ-005",
+      "source_id": "A-05",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-05"
+      },
+      "title": "Unbegrenztes Quota korrekt anzeigen",
+      "description": "Unbegrenztes Quota korrekt anzeigen. Gesamtquota und Restquota: Unbegrenzt; Belegung separat.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Gesamtquota und Restquota: Unbegrenzt; Belegung separat",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-006",
+      "source_id": "A-06",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-06"
+      },
+      "title": "Suche, Sortierung, Paginierung, grafische Auslastung",
+      "description": "Suche, Sortierung, Paginierung, grafische Auslastung. Bedienung arbeitet ausschließlich auf Cache-Daten.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Bedienung arbeitet ausschließlich auf Cache-Daten",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-007",
+      "source_id": "A-07",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-07"
+      },
+      "title": "Instanzweiter Cache, gemeinsame Gültigkeit von 900 Sekunden",
+      "description": "Instanzweiter Cache, gemeinsame Gültigkeit von 900 Sekunden. Gültige Daten werden beim Öffnen ohne neue Erfassung geladen.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Gültige Daten werden beim Öffnen ohne neue Erfassung geladen",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-008",
+      "source_id": "A-08",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-08"
+      },
+      "title": "Automatische Aktualisierung beim Öffnen bei fehlendem/ungültigem Cache",
+      "description": "Automatische Aktualisierung beim Öffnen bei fehlendem/ungültigem Cache. Alle drei Module werden gestartet.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Alle drei Module werden gestartet",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-009",
+      "source_id": "A-09",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-09"
+      },
+      "title": "Manuelle Aktualisierung unabhängig vom Cache-Alter",
+      "description": "Manuelle Aktualisierung unabhängig vom Cache-Alter. Ein Klick startet einen gemeinsamen Durchlauf; Button bleibt bis zum Endzustand gesperrt.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Ein Klick startet einen gemeinsamen Durchlauf; Button bleibt bis zum Endzustand gesperrt",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-010",
+      "source_id": "A-10",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-10"
+      },
+      "title": "Parallele HTTP-Abfragen und Stapelverarbeitung",
+      "description": "Parallele HTTP-Abfragen und Stapelverarbeitung. Fertige Module und Stapel sind vor dem Gesamtabschluss sichtbar.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Fertige Module und Stapel sind vor dem Gesamtabschluss sichtbar",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-011",
+      "source_id": "A-11",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-11"
+      },
+      "title": "Erfolgreiche Teilergebnisse speichern; alte Werte bei Fehler behalten",
+      "description": "Erfolgreiche Teilergebnisse speichern; alte Werte bei Fehler behalten. Fehler eines Moduls löscht keine erfolgreichen Daten.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Fehler eines Moduls löscht keine erfolgreichen Daten",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-012",
+      "source_id": "A-12",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-12"
+      },
+      "title": "Strikte Vollständigkeit",
+      "description": "Strikte Vollständigkeit. Gemeinsamer Erfolgszeitstempel ändert sich nur bei vollständiger erfolgreicher Erfassung aller Metriken und Benutzer.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Gemeinsamer Erfolgszeitstempel ändert sich nur bei vollständiger erfolgreicher Erfassung aller Metriken und Benutzer; der Status „nicht initialisiert“ (DEC-031) gilt als erfolgreich erfasst, unbekannte oder fehlerhafte Werte nicht",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung. Präzisierung durch DEC-031 (Entscheidung E-01, 28.11.2026); keine sonstige Abschwächung."
+    },
+    {
+      "id": "REQ-013",
+      "source_id": "A-13",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-13"
+      },
+      "title": "Instanzweit eine Aktualisierung",
+      "description": "Instanzweit eine Aktualisierung. Konkurrierende Administratoren starten keine separaten Durchläufe.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Konkurrierende Administratoren starten keine separaten Durchläufe",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-014",
+      "source_id": "A-14",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-14"
+      },
+      "title": "Abbruch und Neustart",
+      "description": "Abbruch und Neustart. Unterbrochene Durchläufe werden nicht fortgesetzt; bereits gespeicherte Werte bleiben erhalten.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Unterbrochene Durchläufe werden nicht fortgesetzt; bereits gespeicherte Werte bleiben erhalten",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-015",
+      "source_id": "A-15",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-15"
+      },
+      "title": "Nextcloud-Cache mit AppData-Fallback",
+      "description": "Nextcloud-Cache mit AppData-Fallback. Ohne geeignetes Cache-Backend werden Metriken über AppData gespeichert, sofern die Koordination sicher möglich ist.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Ohne geeignetes Cache-Backend werden Metriken über AppData gespeichert, sofern die Koordination sicher möglich ist",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-016",
+      "source_id": "A-16",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-16"
+      },
+      "title": "Nextcloud-eigene Datenquellen; PHP-Ausnahme für physische Speicherwerte",
+      "description": "Nextcloud-eigene Datenquellen; PHP-Ausnahme für physische Speicherwerte. Keine externe Metrikenquelle, kein Shell-Aufruf, keine direkte Abfrage von Core-Datenbanktabellen.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Keine externe Metrikenquelle, kein Shell-Aufruf, keine direkte Abfrage von Core-Datenbanktabellen",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-017",
+      "source_id": "A-17",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-17"
+      },
+      "title": "Unterstützte Nextcloud-Versionen und erweiterbare Storage-Provider",
+      "description": "Unterstützte Nextcloud-Versionen und erweiterbare Storage-Provider. Freigabetests pro unterstützter Hauptversion; Storage-Provider austauschbar.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Freigabetests pro unterstützter Hauptversion; Storage-Provider austauschbar",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-018",
+      "source_id": "A-18",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-18"
+      },
+      "title": "Keine externe Metriken-API und keine Hintergrundjobs",
+      "description": "Keine externe Metriken-API und keine Hintergrundjobs. Ausschließlich geschützte UI-Endpunkte, keine registrierten Erfassungsjobs.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Ausschließlich geschützte UI-Endpunkte, keine registrierten Erfassungsjobs",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-019",
+      "source_id": "A-19",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 6, A-19"
+      },
+      "title": "Keine Initialisierung oder Veränderung von Benutzerkonten/-verzeichnissen",
+      "description": "Keine Initialisierung oder Veränderung von Benutzerkonten/-verzeichnissen. Auch Abfragen nicht initialisierter Benutzer bleiben frei von solchen Seiteneffekten.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Auch Abfragen nicht initialisierter Benutzer bleiben frei von solchen Seiteneffekten",
+      "rationale": "Bestätigte Muss-Vorgabe aus Konzept 1.0; keine Abschwächung."
+    },
+    {
+      "id": "REQ-020",
+      "source_id": null,
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 1, 7.6, O-05"
+      },
+      "title": "Eigenständiges Nextcloud-Design",
+      "description": "Optisch und funktional an ownCloud Metrics orientieren, nicht kopieren. Responsive Gestaltung, Hell-/Dunkelmodus, Tastaturbedienung und Lokalisierung sind ergänzende vorgeschlagene Qualitätsdetails (DEC-027/030).",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Eigenständiges UI; Referenz- und Lizenzprüfung dokumentiert. Theme, Tastatur und Lokalisierung im UI-Test.",
+      "rationale": "Eigenständige Gestaltung bestätigt; konkrete Qualitäts-/Layoutdetails als Vorschläge, vor UI-Abnahme abstimmen."
+    },
+    {
+      "id": "REQ-021",
+      "source_id": null,
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.7, 9"
+      },
+      "title": "Datenminimierung und Lebenszyklus",
+      "description": "Keine Telemetrie, keine öffentlichen Cache-Dateien, kein Browser-LocalStorage; Schutz, Bereinigung und Deinstallation.",
+      "priority": "must",
+      "status": "confirmed",
+      "disposition": "planned",
+      "acceptance": "Keine Daten an Dritte; keine öffentliche Cache-Datei; app-eigene alte Blöcke bereinigt; Deinstallationsprüfung.",
+      "rationale": "Ergänzende Konkretisierung des Konzepttexts; Vorschläge sind keine stillschweigende Freigabe."
+    },
+    {
+      "id": "REQ-022",
+      "source_id": null,
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 11, O-04"
+      },
+      "title": "Messbare Leistungsgrenzen",
+      "description": "Lasttests mit 100/1.000/10.000 Testkonten und initial 50er-Stapeln als Vorschlag, ein Quota-Stapel gleichzeitig; Grenzen nach Messung festlegen.",
+      "priority": "should",
+      "status": "proposed",
+      "disposition": "planned",
+      "acceptance": "Messwerte für Requestdauer, Spitzen-RAM, Backendlast, UI-Reaktion und Cachegröße; freigegebene Grenzwerte pro Profil.",
+      "rationale": "Ergänzende Konkretisierung des Konzepttexts; Vorschläge sind keine stillschweigende Freigabe."
+    },
+    {
+      "id": "REQ-023",
+      "source_id": null,
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.5, 12"
+      },
+      "title": "Fehlgeschlagener Folge-Refresh macht Cache ungültig",
+      "description": "Vorgeschlagene Präzisierung: selbst innerhalb der 900 Sekunden nach letztem Erfolg bleibt ein gemischter Stand nach Fehler/Abbruch nicht frisch.",
+      "priority": "should",
+      "status": "proposed",
+      "disposition": "planned",
+      "acceptance": "Fehler nach frischem Cache: alter Erfolgstimestamp bleibt, Frische false, keine Endlosschleife.",
+      "rationale": "Ergänzende Konkretisierung des Konzepttexts; Vorschläge sind keine stillschweigende Freigabe."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-000",
+      "topic": "Q00",
+      "statement": "Keine Erinnerungen oder früheren Gespräche verwenden",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q00"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-001",
+      "topic": "Q01",
+      "statement": "Physischer Speicherplatz",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q01"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-002",
+      "topic": "Q02",
+      "statement": "Lokale Dateisysteme; spätere Object-Storage-Erweiterung vorbereiten",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q02"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-003",
+      "topic": "Q03",
+      "statement": "Nextcloud-APIs; PHP-Ausnahme für physische Speicherwerte",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q03"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-004",
+      "topic": "Q04",
+      "statement": "Gesamtes Dateisystem anzeigen",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q04"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-005",
+      "topic": "Q05",
+      "statement": "Unbegrenztes Quota anzeigen",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q05"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-006",
+      "topic": "Q06",
+      "statement": "Alle offiziell unterstützten Nextcloud-Hauptversionen",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q06"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-007",
+      "topic": "Q07",
+      "statement": "Parallele asynchrone HTTP-Abfragen; ersetzt das zunächst gewählte Hybridverfahren",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q07"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-008",
+      "topic": "Q08",
+      "statement": "Instanzweiter Cache mit gemeinsamem Zeitstempel (ersetzt die entfallene Frage zu Hintergrundjobs)",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q08"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-009",
+      "topic": "Q09",
+      "statement": "Erfolgreiche Teilergebnisse speichern",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q09"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-010",
+      "topic": "Q10",
+      "statement": "Eine gemeinsame Aktualisierung",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q10"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-011",
+      "topic": "Q11",
+      "statement": "Stapelverarbeitung mit Teilergebnissen",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q11"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-012",
+      "topic": "Q12",
+      "statement": "Nextcloud-Cache-System",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q12"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-013",
+      "topic": "Q13",
+      "statement": "Fallback auf Nextcloud-AppData",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q13"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-014",
+      "topic": "Q14",
+      "statement": "Unterbrochene Aktualisierung abbrechen und neu starten",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q14"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-015",
+      "topic": "Q15",
+      "statement": "Anzeigename, Status, Suche, Sortierung, Paginierung, grafische Quota-Auslastung",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q15"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-016",
+      "topic": "Q16",
+      "statement": "Alle Nextcloud-Benutzer-Backends",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q16"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-017",
+      "topic": "Q17",
+      "statement": "Strikte vollständige Aktualisierung",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 12, Q17"
+      },
+      "rationale": "Im Konzept bestätigte Entscheidung; Q07 in der korrigierten Fassung.",
+      "impact": "Bei Umsetzung und Test beibehalten; Änderung nur nach expliziter Entscheidung."
+    },
+    {
+      "id": "DEC-018",
+      "topic": "Stack",
+      "statement": "PHP AppFramework, Vue und Nextcloud UI; keine fixen Versionen vor Matrixprüfung.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.1"
+      },
+      "rationale": "Native Integration, geringe Fremdabhängigkeiten.",
+      "impact": "TASK-001, TASK-007; Versionen und API-Verfügbarkeit prüfen."
+    },
+    {
+      "id": "DEC-019",
+      "topic": "Cache-Gültigkeit",
+      "statement": "900 Sekunden ab vollständigem Abschluss; fehlende Blöcke oder spätere fehlgeschlagene/abgebrochene Aktualisierung invalidieren. Grenzfall 900 s noch gültig.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.5"
+      },
+      "rationale": "Gemischter Datenstand darf nicht frisch erscheinen.",
+      "impact": "TASK-014 und TEST-002/005/016; Besitzer entscheidet vor Umsetzung."
+    },
+    {
+      "id": "DEC-020",
+      "topic": "Koordination",
+      "statement": "Kurze instanzweite atomare Sperre, persistenter Kontrollzustand unabhängig von evictierbaren Daten, Generation/Fencing und sichere Schreibübernahme; ILockingProvider nur Kandidat.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.5, O-02"
+      },
+      "rationale": "Kein Check-then-act, keine Sperre über lange Requests.",
+      "impact": "TASK-004; BLOCK-002 bleibt offen."
+    },
+    {
+      "id": "DEC-021",
+      "topic": "Batch und Zeitgrenzen",
+      "statement": "Initiale 50er-Stapel, ein aktiver Quota-Stapel, begrenzte Polling-/Request-Zeiten; konkrete Grenzwerte aus Lasttest.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 11, O-04"
+      },
+      "rationale": "Last und Timeout-Risiko reduzieren.",
+      "impact": "TASK-005/026; keine zugesicherte Dauer."
+    },
+    {
+      "id": "DEC-022",
+      "topic": "Datenvertrag und Routen",
+      "statement": "Arbeitsnamen, interne sitzungsgeschützte Routen, typisierte Bytewerte/Null/Status und schema-versionierte Blöcke.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.1–7.7"
+      },
+      "rationale": "Unabhängige Module und kontrollierbare Zustände.",
+      "impact": "TASK-008/009/013; keine externe Integrations-API."
+    },
+    {
+      "id": "DEC-023",
+      "topic": "Quota-Lesepfad",
+      "statement": "Leseweg C1: IUser::getQuota()/getQuotaBytes() + IUserMountCache::getMountsForUser() + IFileAccess::getByPathInStorage('files', storageId); ohne Home-Mount Status „nicht initialisiert“ (DEC-031). Auf 33.0.11/34.0.6/35.0.3 nebenwirkungsfrei und wertgleich belegt (TASK-003); Gate-Abnahme ausstehend.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel O-01"
+      },
+      "rationale": "Uninitialisierte/externe Konten dürfen nicht verändert werden.",
+      "impact": "BLOCK-001 bis zur Gate-Abnahme MS-001 offen; TASK-012 kapselt den Weg je Version."
+    },
+    {
+      "id": "DEC-024",
+      "topic": "Benutzerinventar",
+      "statement": "Vollständigkeit und Deduplizierung für alle tatsächlich eingesetzten Backends noch nachzuweisen.",
+      "status": "open",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel O-03"
+      },
+      "rationale": "Unvollständige Count-Funktion genügt nicht.",
+      "impact": "BLOCK-003; keine Erfolgsmeldung bei fehlender Abdeckung."
+    },
+    {
+      "id": "DEC-025",
+      "topic": "Fallback-Nachweis",
+      "statement": "Atomare Koordination und konsistente AppData-Veröffentlichung auch bei Cache-Eviction und Mehrknotenbetrieb offen.",
+      "status": "open",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel O-02"
+      },
+      "rationale": "Doppelte Aktualisierung oder verlorene Blöcke sind unzulässig.",
+      "impact": "BLOCK-002; bei fehlendem Nachweis fail closed."
+    },
+    {
+      "id": "DEC-026",
+      "topic": "Betriebsprofil",
+      "statement": "Genaue Matrix, Cache-Retention, Lease-/Requestgrenzen, Skalierungsprofil und Grenzwerte fehlen.",
+      "status": "open",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel O-04"
+      },
+      "rationale": "Keine unbekannten SLOs erfinden.",
+      "impact": "TASK-001/005/026; Freigabeprofil erforderlich."
+    },
+    {
+      "id": "DEC-027",
+      "topic": "Produktidentität",
+      "statement": "App-ID, Name, Lizenz, Distribution, Sprachen und UI-Details festlegen; Referenz-App prüfen.",
+      "status": "open",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel O-05"
+      },
+      "rationale": "Keine unautorisierte Kopie oder Veröffentlichung.",
+      "impact": "TASK-006; Release erst nach Freigabe."
+    },
+    {
+      "id": "DEC-028",
+      "topic": "Inventarkonsistenz",
+      "statement": "Inventar mit vollständigem Seitenlauf und UID-Menge; unabhängigen Count vorläufig markieren, Abgleich beim Abschluss; Änderungen während Lauf als unvollständig behandeln, wenn nachweisbar. Kein atomarer Instanz-Snapshot versprechen.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.3, 7.5"
+      },
+      "rationale": "Verhindert fälschliche Vollständigkeit bei konkurrierenden Kontenänderungen.",
+      "impact": "TASK-002/011/018; Nachweis je Backend."
+    },
+    {
+      "id": "DEC-029",
+      "topic": "Lease-Übernahme",
+      "statement": "Neue Generation erst nach sicher begrenzter alter Arbeit bzw. nachgewiesenem Ende; bei nicht belegbarer Schranke blockieren statt doppelt abfragen. Status-Abfragen nur während offener UI; keine automatische Neuerfassung im offenen Tab.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.4–7.5"
+      },
+      "rationale": "Fencing allein schützt Schreibzugriff, nicht vor doppelter Last.",
+      "impact": "TASK-004/017; Freigabe bei kontrollierter Wiederaufnahme."
+    },
+    {
+      "id": "DEC-030",
+      "topic": "Oberfläche/Sortierung",
+      "statement": "Unbekannt ans Ende; unbegrenzt separat und bei Größen aufsteigend nach endlichen Werten; UID als stabiler Tie-breaker; Bytewerte konsistent formatiert.",
+      "status": "proposed",
+      "source_ref": {
+        "source_id": "SRC-001",
+        "locator": "Kapitel 7.6"
+      },
+      "rationale": "Vorhersagbares Paging, keine Division durch null.",
+      "impact": "TASK-020/021; UI-Abnahme."
+    },
+    {
+      "id": "DEC-031",
+      "topic": "E-01 / O-01 – nie initialisierte Konten",
+      "statement": "Konten ohne Home-Speicher in Nextcloud (kein Home-Mount im Mount-Cache, d. h. noch nie initialisiert) erhalten den eigenen, nachgewiesenen Endstatus „Nicht initialisiert – kein Speicher angelegt“. Verbrauch, Rest und Auslastung werden nicht als Zahl (auch nicht als 0) ausgegeben; Quota-Art und Gesamtquota werden angezeigt. Dieser Status gilt für die strikte Vollständigkeit (Q17/A-12) als erfolgreich erfasster Wert. Unbekannte, fehlerhafte, ungescannte oder wegen Backend-Ausfall nicht lesbare Werte verhindern weiterhin den Erfolg. Keine Initialisierung zur Wertermittlung (A-19).",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-002",
+        "locator": "E-01, Option B"
+      },
+      "rationale": "TASK-003: Für nie initialisierte Konten existiert in Nextcloud kein Verbrauchswert; der einzige Core-Weg (getUserFolder) initialisiert das Konto und meldet 0. Ohne Präzisierung wäre der Cache in typischen LDAP-Instanzen nie frisch (RISK-009).",
+      "impact": "Präzisiert REQ-004/REQ-012 (Quelle A-04/A-12/Q17 unverändert); betrifft DEC-023, BLOCK-001, RISK-009, TASK-003/012/018/021, TEST-009/010, FLOW-005/007."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "Quota-Leseweg erzeugt Ordner oder ist nicht verfügbar",
+      "impact": "Konten verändert oder dauerhaft kein vollständiger Cache",
+      "likelihood": "high",
+      "severity": "high",
+      "mitigation": "Versions-/Backend-Probe, vorher/nachher Zustand; kein ungeprüftes getUserFolder(), null statt erfundener Null",
+      "trigger": "Nicht initialisiertes Konto oder nicht belegbarer Leseweg",
+      "owner_role": "Backend / QA"
+    },
+    {
+      "id": "RISK-002",
+      "description": "Backend-Enumeration unvollständig oder veränderlich",
+      "impact": "Zähler und Quota-Liste widersprechen sich; Konten fehlen",
+      "likelihood": "high",
+      "severity": "high",
+      "mitigation": "Vollständiger Seitenlauf, eindeutige UID, Abdeckungsnachweis, Abgleich",
+      "trigger": "Doppelte Seiten, fehlende Backends, UID-Mengendifferenz",
+      "owner_role": "Backend / QA"
+    },
+    {
+      "id": "RISK-003",
+      "description": "Eviction, AppData-Teilwrite, Größenlimit",
+      "impact": "Verlorene Ergebnisse oder falsche Frische",
+      "likelihood": "medium",
+      "severity": "high",
+      "mitigation": "Immutable Blöcke, Integrität, Manifest-Veröffentlichung, Erkennung von Datenverlust; kontrollierter Neuaufbau",
+      "trigger": "Fehlender Block oder CRC/Schema-Fehler",
+      "owner_role": "Backend / Betrieb"
+    },
+    {
+      "id": "RISK-004",
+      "description": "Rennen bei Sperren, Timeout und alten Antworten",
+      "impact": "Doppelarbeit oder Überschreiben neuer Generation",
+      "likelihood": "high",
+      "severity": "high",
+      "mitigation": "Koordinationsprototyp mit Fault-Injection, atomare Claims, Fencing, sichere Ablaufgrenzen",
+      "trigger": "Zwei aktive Generationen oder verspäteter Commit",
+      "owner_role": "Architektur / QA"
+    },
+    {
+      "id": "RISK-005",
+      "description": "PHP-/Proxy-Timeout oder LDAP-Last",
+      "impact": "UI hängt, Daten unvollständig, Serverlast",
+      "likelihood": "medium",
+      "severity": "high",
+      "mitigation": "Session-Lock prüfen, begrenzte Stapel und Polling, Profilmessungen, kontrollierte Fehler",
+      "trigger": "p95/Memory/Timeout über vereinbartem Profil",
+      "owner_role": "Backend / Betrieb"
+    },
+    {
+      "id": "RISK-006",
+      "description": "Mount- oder Quota-Semantik verfälscht Kapazität",
+      "impact": "Irreführende Instanzmetriken",
+      "likelihood": "medium",
+      "severity": "medium",
+      "mitigation": "Prozesssicht kennzeichnen, Mountfälle testen, kein Ersatzpfad",
+      "trigger": "Unplausible Werte oder Object Storage erkannt",
+      "owner_role": "Backend / Betrieb"
+    },
+    {
+      "id": "RISK-007",
+      "description": "Metriken durch ungeschützte Routen/Logs offengelegt",
+      "impact": "Datenschutzverletzung",
+      "likelihood": "medium",
+      "severity": "high",
+      "mitigation": "Adminprüfung, Sitzung/CSRF, No-Store, Escape, keine öffentliche Ablage, minimale Logs",
+      "trigger": "Normalbenutzer erhält Cache oder UID im Log",
+      "owner_role": "Security / QA"
+    },
+    {
+      "id": "RISK-008",
+      "description": "Versionsbruch oder unzulässige interne API",
+      "impact": "Release inkompatibel",
+      "likelihood": "medium",
+      "severity": "high",
+      "mitigation": "Offizielle Wartungsmatrix, Tags statt master, Adapter, automatisierte Tests",
+      "trigger": "API-Signatur oder Middleware verändert",
+      "owner_role": "Architektur / QA"
+    },
+    {
+      "id": "RISK-009",
+      "description": "Dauerhaft fehlender Quota-Wert bei striktem Erfolg",
+      "impact": "Cache bleibt ungültig, Last bei wiederholtem Öffnen",
+      "likelihood": "medium",
+      "severity": "high",
+      "mitigation": "Fehler sichtbar, kein Retry-Loop, Änderungsentscheidung falls nicht lösbar; DEC-031: nie initialisierte Konten sind kein fehlender Wert mehr – verbleibend bei Backend-Ausfall, ungescannten Werten oder nicht unterstützter Quota-Semantik",
+      "trigger": "Erneuter unvollständiger Durchlauf trotz erreichbarer Backends",
+      "owner_role": "Produktverantwortung / Backend"
+    },
+    {
+      "id": "RISK-010",
+      "description": "Referenz-App unzulässig kopiert oder Lizenz nicht festgelegt",
+      "impact": "Release-/Lizenzrisiko",
+      "likelihood": "unknown",
+      "severity": "high",
+      "mitigation": "Eigenständige UI und Lizenz-/Assetprüfung vor Freigabe",
+      "trigger": "Unklare Herkunft von Code, Assets oder Name",
+      "owner_role": "Produktverantwortung / Review"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-001",
+      "title": "API- und Versions-Gate",
+      "phase": "Machbarkeit API",
+      "deliverable": "Nachweis Matrix, vollständige Enumeration und nebenwirkungsfreie Quota-Abfrage",
+      "gate_criteria": [
+        "Unterstützte Release-Tags und Backendfälle dokumentiert",
+        "BLOCK-001 und BLOCK-003 mit reproduzierbaren Belegen aufgelöst oder Anforderungsänderung genehmigt"
+      ],
+      "owner_role": "Architektur / QA",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003"
+      ]
+    },
+    {
+      "id": "MS-002",
+      "title": "Cache- und Locking-Gate",
+      "phase": "Machbarkeit Koordination",
+      "deliverable": "Prototyp mit Cache und AppData, abgesicherte Zustandsablage",
+      "gate_criteria": [
+        "Race-, Eviction-, Absturz- und Mehrknotentests bestanden",
+        "BLOCK-002 aufgelöst; sichere Abbruchgrenze nachgewiesen"
+      ],
+      "owner_role": "Architektur / Betrieb",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-004",
+        "TASK-005"
+      ]
+    },
+    {
+      "id": "MS-003",
+      "title": "Geschütztes App-Grundgerüst",
+      "phase": "Grundgerüst",
+      "deliverable": "Installierbare Entwicklungs-App mit Admin-Gate und Verträgen",
+      "gate_criteria": [
+        "App-ID/Lizenz/Versionsmatrix festgelegt",
+        "Admin-Gate, CSRF, No-Store, Routenverträge geprüft"
+      ],
+      "owner_role": "Backend / Security",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009"
+      ]
+    },
+    {
+      "id": "MS-004",
+      "title": "Metrikmodule",
+      "phase": "Metrikmodule",
+      "deliverable": "Storage-, Benutzer- und Quota-Adapter mit unabhängigen Ergebnisobjekten",
+      "gate_criteria": [
+        "Datensicht geprüft; keine Seiteneffekte",
+        "Fehlerfälle und alle vereinbarten Backends abgedeckt"
+      ],
+      "owner_role": "Backend / QA",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-010",
+        "TASK-011",
+        "TASK-012"
+      ]
+    },
+    {
+      "id": "MS-005",
+      "title": "Cache und Refresh-Koordinator",
+      "phase": "Koordination",
+      "deliverable": "Instanzweiter Cache, Fallback, Claims, Commit und Abschluss",
+      "gate_criteria": [
+        "Atomare Zustandsübergänge und Abbruch belegt",
+        "15-Minuten-Regel und strikte Vollständigkeit getestet"
+      ],
+      "owner_role": "Backend / QA",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-017",
+        "TASK-018",
+        "TASK-019"
+      ]
+    },
+    {
+      "id": "MS-006",
+      "title": "Dashboard",
+      "phase": "Frontend",
+      "deliverable": "Progressives UI, Tabelle und Bedienungszustände",
+      "gate_criteria": [
+        "Cache zuerst; Teilergebnisse sichtbar; kein Erfassungsaufruf beim Filtern",
+        "Admin-Sitzung, Bedienbarkeit und Fehlerzustände geprüft"
+      ],
+      "owner_role": "Frontend / Produktverantwortung",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-020",
+        "TASK-021",
+        "TASK-022"
+      ]
+    },
+    {
+      "id": "MS-007",
+      "title": "Qualitätssicherung",
+      "phase": "Integration und Tests",
+      "deliverable": "Nachweismatrix aus Integration, Security, Last und Regression",
+      "gate_criteria": [
+        "Alle Muss-Tests bestanden; keine offenen Release-Blocker",
+        "Ressourcen-/Timeoutprofil und Sicherheitsreview freigegeben"
+      ],
+      "owner_role": "QA / Security",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-023",
+        "TASK-024",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027"
+      ]
+    },
+    {
+      "id": "MS-008",
+      "title": "Release und Pilot",
+      "phase": "Release und Betrieb",
+      "deliverable": "Reproduzierbares App-Paket, Runbook, Pilot-/Rollbacknachweis",
+      "gate_criteria": [
+        "Unterstützte Versionen erneut geprüft, Lizenz und Paket geprüft",
+        "Pilotabnahme, Rückfall und menschliche Release-Freigabe"
+      ],
+      "owner_role": "Release / Betrieb",
+      "timeframe": "Offen – relative Phase; keine Kalenderzusage, abhängig von Nachweisen und Kapazität.",
+      "task_ids": [
+        "TASK-028",
+        "TASK-029"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Release- und API-Kompatibilitätsmatrix erstellen",
+      "objective": "Release- und API-Kompatibilitätsmatrix erstellen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Architektur",
+      "phase": "Machbarkeit API",
+      "milestone_id": "MS-001",
+      "status": "planned",
+      "estimate": "Offen – nach Versions-/Machbarkeitsprobe und Reproduktionsmessung in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Offiziellen Nextcloud-Wartungsplan zum Entwicklungszeitpunkt prüfen; exakte stabile Tags, PHP-/DB-/Cache-/UI-Versionen erfassen, nicht master als Garantie behandeln.",
+        "Pro Version verfügbare öffentliche OCP-Signaturen, Middleware, Session-Verhalten und erlaubte PHP-Ausnahme tabellieren.",
+        "Isolierte reproduzierbare Testinstallationen mit lokalem, externem und deaktiviertem Konto vorbereiten; Testmatrix und ausgeschlossene Kombinationen dokumentieren."
+      ],
+      "deliverables": [
+        "Versionsmatrix mit Quellen/Datum/Tags",
+        "Testumgebungsbeschreibung und API-Inventar"
+      ],
+      "acceptance": [
+        "Jede offiziell gepflegte Hauptversion besitzt reproduzierbares Profil; keine ungeprüfte API-Zusage."
+      ],
+      "requirement_ids": [
+        "REQ-016",
+        "REQ-017",
+        "REQ-018"
+      ],
+      "depends_on": [],
+      "decision_ids": [
+        "DEC-006",
+        "DEC-018",
+        "DEC-026"
+      ],
+      "risk_ids": [
+        "RISK-008"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-002",
+      "title": "Vollständiges Benutzerinventar prototypisch verifizieren",
+      "objective": "Vollständiges Benutzerinventar prototypisch verifizieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend / QA",
+      "phase": "Machbarkeit API",
+      "milestone_id": "MS-001",
+      "status": "planned",
+      "estimate": "Offen – nach Versions-/Machbarkeitsprobe und Reproduktionsmessung in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Pro Backend eindeutige erwartete UID-Menge aus synthetischem Fixture anlegen, einschließlich deaktivierter und nie angemeldeter Konten.",
+        "Öffentliche paginierte Enumeration und Count-Funktionen je Tag prüfen; fehlende Count-Unterstützung, doppelte UID, instabile Pagination, Backend-Ausfall und Änderungen simulieren.",
+        "Nachweisen, dass alle über Nextcloud verfügbaren Konten ohne Initialisierung erfasst werden; abweichende Count- und Inventarmengen nicht als vollständig ausgeben.",
+        "Reproduktionsprotokoll mit API-Aufruf, UID-Abdeckung, Seitengrenze und Nebenwirkungsprüfung erstellen; bei unmöglicher Abdeckung Entscheidung anfordern."
+      ],
+      "deliverables": [
+        "BLOCK-003-Nachweisdossier",
+        "Empfohlener Inventarvertrag und Testfixtures"
+      ],
+      "acceptance": [
+        "Erwartete UID-Menge und erfasste UID-Menge identisch je geprüftem Backend; keine stillen Auslassungen; sonst Blocker bleibt offen."
+      ],
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "decision_ids": [
+        "DEC-016",
+        "DEC-024",
+        "DEC-028"
+      ],
+      "risk_ids": [
+        "RISK-002",
+        "RISK-008"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-003",
+      "title": "Nebenwirkungsfreien Quota-Leseweg nachweisen",
+      "objective": "Nebenwirkungsfreien Quota-Leseweg nachweisen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend / QA",
+      "phase": "Machbarkeit API",
+      "milestone_id": "MS-001",
+      "status": "planned",
+      "estimate": "Offen – nach Versions-/Machbarkeitsprobe und Reproduktionsmessung in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Öffentliche IUser-Quota-Semantik pro Version prüfen (Default, finite, unlimited, Nullquota).",
+        "Zulässigen Verbrauchslesepfad für initialisierte und nicht initialisierte lokale/externe Konten anhand des getaggten Codes und Laufzeittests prüfen. getUserFolder nicht ungeprüft aufrufen.",
+        "Vorher/nachher Konten, Ordner, Mounts und relevante Zustände vergleichen; keine Konten-/Ordnerinitialisierung, keine Core-Direktabfrage, kein Scan.",
+        "Unbekannten Verbrauch und Backendfehler reproduzieren; bei fehlender zulässiger Lösung BLOCK-001 offen lassen und Änderungsentscheidung einholen."
+      ],
+      "deliverables": [
+        "BLOCK-001-Nachweisdossier pro Version und Backend",
+        "Quota-Vertragsmatrix und negative Fixtures"
+      ],
+      "acceptance": [
+        "Alle geforderten Werte ohne verbotene Seiteneffekte belegt; sonst keine Freigabe und keine Ersetzung durch 0."
+      ],
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-012",
+        "REQ-016",
+        "REQ-017",
+        "REQ-019"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "decision_ids": [
+        "DEC-003",
+        "DEC-005",
+        "DEC-017",
+        "DEC-023",
+        "DEC-031"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-008",
+        "RISK-009"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-004",
+      "title": "Instanzweite Koordination und AppData atomar prototypisieren",
+      "objective": "Instanzweite Koordination und AppData atomar prototypisieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Architektur / QA",
+      "phase": "Machbarkeit Koordination",
+      "milestone_id": "MS-002",
+      "status": "planned",
+      "estimate": "Offen – nach Versions-/Machbarkeitsprobe und Reproduktionsmessung in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Kandidaten ILockingProvider und alternative öffentliche Nextcloud-Mechanismen pro stabiler Version evaluieren; Sperrgranularität und Release in finally nachweisen.",
+        "Kontrollzustand gegen Eviction absichern; unter kurzer Sperre Generation, Claim, Lease, Manifest-Revision und Commit vergleichen/aktualisieren. Pro Durchlauf festes Backend.",
+        "Zwei Prozesse/Knoten synchronisiert konkurrieren lassen; AppData-Teilwrite, Cache-Eviction, Prozessabsturz, Leaseablauf und alte Antwort injizieren.",
+        "Sichere Zeitgrenze für alte Arbeit belegen; Fencing schützt Writes, nicht allein die Einzigartigkeit der Arbeit. Wenn keine sichere Ablösung möglich: keine neue Arbeit.",
+        "Protokoll für atomare Publikation und Recovery festhalten. Keine eigenen Cache-DB-Tabellen oder direkte Redis-Verbindung als Ausweg."
+      ],
+      "deliverables": [
+        "BLOCK-002-Prototyp und Race-/Crash-Nachweis",
+        "Entscheidungsprotokoll Koordination, Fallback und sichere Übernahme"
+      ],
+      "acceptance": [
+        "Genau eine aktive Generation, keine doppelten Claims, kein alter Commit; ohne gemeinsame sichere Sperre verweigert App den Start."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-016"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "decision_ids": [
+        "DEC-008",
+        "DEC-010",
+        "DEC-012",
+        "DEC-013",
+        "DEC-020",
+        "DEC-025",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-005",
+      "title": "Zeit- und Cache-Lebenszyklusprofile entwerfen",
+      "objective": "Zeit- und Cache-Lebenszyklusprofile entwerfen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Betrieb / QA",
+      "phase": "Machbarkeit Koordination",
+      "milestone_id": "MS-002",
+      "status": "blocked",
+      "estimate": "Offen – nach Versions-/Machbarkeitsprobe und Reproduktionsmessung in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "SLO-Kandidaten für Requestdauer, RAM, Cache-Größe und UI-Polling anhand Testumgebungen formulieren.",
+        "900-s-Frische von Retention trennen; Retention für alte Werte und Bereinigung sowie Grenzwerte von Request/Lease/Claim festlegen; sichere Drain-Zeit aus Prototyp übernehmen.",
+        "50er-Stapel und ein aktiver Quota-Stapel als Startvorschlag messen; kontrollierte Polling-Frequenz und begrenzte Backoffs vereinbaren."
+      ],
+      "deliverables": [
+        "Vorläufiges Betriebsprofil und Messplan; offene Grenzwerte gekennzeichnet"
+      ],
+      "acceptance": [
+        "Kein Timeout erlaubt Doppelarbeit; Frischegrenze bleibt 900 s; Retention und Löschung nachvollziehbar."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-010",
+        "REQ-014",
+        "REQ-015",
+        "REQ-022"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-004"
+      ],
+      "decision_ids": [
+        "DEC-019",
+        "DEC-021",
+        "DEC-026",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005"
+      ],
+      "blocker_ids": [
+        "BLOCK-002"
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "App-Identität, Lizenz und UI-Referenz entscheiden",
+      "objective": "App-Identität, Lizenz und UI-Referenz entscheiden als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Produktverantwortung / Review",
+      "phase": "Grundgerüst",
+      "milestone_id": "MS-003",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "ownCloud-Metrics-Referenz nur lesend visuell und hinsichtlich Lizenz/Assets prüfen; eigene Layout-Skizze erstellen.",
+        "App-ID, Name, Lizenz, Sprachen, Release-Kanal und Rechte an Assets explizit freigeben lassen.",
+        "Repository-/Build- und Releaseberechtigungen klären; kein Upload oder Veröffentlichung im Planungsauftrag."
+      ],
+      "deliverables": [
+        "Freigegebene Identitäts-/Lizenzentscheidung",
+        "Eigenständiges UI-Briefing"
+      ],
+      "acceptance": [
+        "Keine ungeklärten Assets oder Lizenzübernahmen; Name und Releasekanal dokumentiert."
+      ],
+      "requirement_ids": [
+        "REQ-020",
+        "REQ-021",
+        "REQ-017"
+      ],
+      "depends_on": [],
+      "decision_ids": [
+        "DEC-027"
+      ],
+      "risk_ids": [
+        "RISK-010",
+        "RISK-007"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-007",
+      "title": "Entwicklungs-App und Build-Gerüst aufsetzen",
+      "objective": "Entwicklungs-App und Build-Gerüst aufsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend / Build",
+      "phase": "Grundgerüst",
+      "milestone_id": "MS-003",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Neues App-Gerüst nach geprüfter Nextcloud-App-Struktur anlegen (appinfo/info.xml, routes.php, lib, src, templates, tests, l10n als Vorschlag).",
+        "DI-Registrierung, Composer-/Frontend-Build und Lockfiles gemäß Matrix konfigurieren; keine Cron-/OCS-Registrierung.",
+        "Minimalen Install-/Enable-/Disable-Test und reproduzierbaren Build in isolierter Umgebung vorsehen."
+      ],
+      "deliverables": [
+        "App-Gerüst und Build-Konfiguration",
+        "Installations-Smoke-Test"
+      ],
+      "acceptance": [
+        "App installiert auf geprüften Entwicklungsprofilen; keine Produktivfreigabe; kein Erfassungsjob."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-017",
+        "REQ-018",
+        "REQ-020"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-006"
+      ],
+      "decision_ids": [
+        "DEC-018",
+        "DEC-027"
+      ],
+      "risk_ids": [
+        "RISK-008",
+        "RISK-010"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-008",
+      "title": "Berechtigungen und geschützte UI-Routen umsetzen",
+      "objective": "Berechtigungen und geschützte UI-Routen umsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend / Security",
+      "phase": "Grundgerüst",
+      "milestone_id": "MS-003",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Navigation nur bei globalem Administratorstatus registrieren; serverseitig alle Routen unabhängig davon schützen.",
+        "Sitzung/CSRF-Middleware pro Version verifizieren, keine OCS-/PublicPage-/NoAdminRequired-Ausnahme; nur POST für verändernde Abläufe.",
+        "No-Store, generische Fehler, Parameter-Allowlist, Escape und Log-Minimierung vorsehen.",
+        "Sitzungsverlust, entzogene Adminrechte, Gruppenadmin, anonyme und CSRF-falsche Requests testen; keine Metriken im Fehlerbody."
+      ],
+      "deliverables": [
+        "PageController, geschützte Controller-Routen und Security-Tests"
+      ],
+      "acceptance": [
+        "Jede Route verweigert Nicht-Admin; Browsernavigation allein ist kein Schutz. Keine öffentliche Cache-Adresse."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-018",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "decision_ids": [
+        "DEC-022"
+      ],
+      "risk_ids": [
+        "RISK-007",
+        "RISK-008"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-009",
+      "title": "Typisierte Ergebnis- und UI-Verträge definieren",
+      "objective": "Typisierte Ergebnis- und UI-Verträge definieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Architektur / Backend",
+      "phase": "Grundgerüst",
+      "milestone_id": "MS-003",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Versionierte DTOs für Storage, Benutzerinventar, QuotaRow, Modulstatus, RefreshStatus und Fehler definieren; Integer-Bytewerte bzw. verlustfreie Serialisierung.",
+        "Unknown, unlimited, stale, partial, running und terminale Zustände getrennt modellieren; Felder für observedAt und generationId festlegen.",
+        "Interne Pfade/Methoden sowie Payload-/Fehlervertrag und serverseitige Grenzen definieren; Client darf keine Pfade, Claims oder UID-Liste diktieren."
+      ],
+      "deliverables": [
+        "Vertragsspezifikation, DTO-Unit-Tests und Schnittstellenbeispiele"
+      ],
+      "acceptance": [
+        "Null/0/unlimited unterscheidbar; Fehlercode und Datenalter verfügbar; keine widersprüchlichen DTOs."
+      ],
+      "requirement_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-007",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-017",
+        "REQ-018"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "decision_ids": [
+        "DEC-022"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-007",
+        "RISK-008"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-010",
+      "title": "Lokalen Storage-Provider implementieren",
+      "objective": "Lokalen Storage-Provider implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Metrikmodule",
+      "milestone_id": "MS-004",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "StorageProviderInterface mit typisiertem Ergebnis und Capability definieren.",
+        "Datenverzeichnispfad aus Nextcloud-Konfiguration beziehen; primäres Object Storage erkennen und nicht lokal als Instanzkapazität ausgeben.",
+        "disk_total_space/disk_free_space ausschließlich am ermittelten Pfad ausführen; finite plausible Werte prüfen, used=total-free und Prozent bei total>0 bilden.",
+        "Mount-/Reserve-/Prozesssicht beschriften; Fehler ohne Ersatzpfad zurückgeben."
+      ],
+      "deliverables": [
+        "LocalStorageProvider, Provider-Vertrag und Fixture-Tests"
+      ],
+      "acceptance": [
+        "Lokale/NFS/SMB/Volume-Fälle entsprechen Prozesssicht; fehlerhafte Pfade und Object Storage liefern nicht verfügbar statt falscher Werte."
+      ],
+      "requirement_ids": [
+        "REQ-002",
+        "REQ-016",
+        "REQ-017"
+      ],
+      "depends_on": [
+        "TASK-009"
+      ],
+      "decision_ids": [
+        "DEC-001",
+        "DEC-002",
+        "DEC-003",
+        "DEC-004"
+      ],
+      "risk_ids": [
+        "RISK-006",
+        "RISK-008"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-011",
+      "title": "Benutzerinventar und Benutzerzahl implementieren",
+      "objective": "Benutzerinventar und Benutzerzahl implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Metrikmodule",
+      "milestone_id": "MS-004",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "In TASK-002 geprüften Leseadapter mit paginierter vollständiger Enumeration implementieren.",
+        "UIDs deduplizieren, Seitenfortschritt und Backend-Abdeckung erfassen; Seitengrenzen und fehlende Fortschritte als Fehler markieren.",
+        "Wenn die vollständige Inventarisierung nicht in ein Requestbudget passt, Cursor und bestätigte Seiten pro Generation speichern und über nachfolgende autorisierte UI-Requests fortsetzen; kein kompletter Erfolg bis Endmarker aller Backends. Gesamtbudget und fehlender Fortschritt führen zu unvollständigem Fehler.",
+        "Schnelle Count-Abfrage nur als vollständig ausgeben, wenn Abdeckung belegt; andernfalls vorläufig und mit vollständigem Inventar abgleichen.",
+        "Inventar für Quota-Stapel mit Generation und unveränderlicher UID-Referenz bereitstellen."
+      ],
+      "deliverables": [
+        "UserBackendAdapter, UserMetrics und Inventarvertrag"
+      ],
+      "acceptance": [
+        "Alle erwarteten UID enthalten, keine Doppelzählung; unvollständiger Backend-Lauf kann keinen Gesamterfolg erzeugen.",
+        "Große Inventare können requestübergreifend verarbeitet werden; ein Zwischenstand ist running, nicht erfolgreich abgeschlossen."
+      ],
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "depends_on": [
+        "TASK-002",
+        "TASK-009"
+      ],
+      "decision_ids": [
+        "DEC-016",
+        "DEC-024",
+        "DEC-028"
+      ],
+      "risk_ids": [
+        "RISK-002",
+        "RISK-008"
+      ],
+      "blocker_ids": [
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-012",
+      "title": "Quota-Adapter und fachliche Normalisierung implementieren",
+      "objective": "Quota-Adapter und fachliche Normalisierung implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Metrikmodule",
+      "milestone_id": "MS-004",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Pro stabiler Version nachgewiesenen Leseweg kapseln; effektives Standardquota korrekt normalisieren.",
+        "Finite/Null/unlimited/unknown unterscheiden; finite Restwerte max(0,total-used), Prozent nur bei positivem endlichem Quota; Balken später begrenzen.",
+        "Pro UID Anzeigename, Status, Bytewerte und Fehler liefern; ohne Home-Mount Status „nicht initialisiert“ ohne Verbrauchswert (DEC-031); bei Fehler keine Initialisierung oder künstliche Null.",
+        "Unit- und Integrationsfixtures für Grenzwerte, Überziehung, fehlenden Verbrauch, deaktiviert und nie angemeldet anlegen."
+      ],
+      "deliverables": [
+        "QuotaAdapter und typisierte QuotaRow-Resultate"
+      ],
+      "acceptance": [
+        "Semantik stimmt mit Nextcloud überein; Fehler pro UID isoliert; keinerlei Konto-/Ordneränderung."
+      ],
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "depends_on": [
+        "TASK-003",
+        "TASK-009"
+      ],
+      "decision_ids": [
+        "DEC-005",
+        "DEC-016",
+        "DEC-017",
+        "DEC-023",
+        "DEC-031"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-008",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001"
+      ]
+    },
+    {
+      "id": "TASK-013",
+      "title": "Cache-Backend-Vertrag und Nextcloud-Cache umsetzen",
+      "objective": "Cache-Backend-Vertrag und Nextcloud-Cache umsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Namespace und ICacheFactory-Adapter für verteilten geeigneten Cache implementieren; keine direkte Backend-Anbindung.",
+        "Versionierte immutable Datenblöcke und Referenzen speichern, Typ/Integrität/Anzahl prüfen; keine unbeschränkten Einzelobjekte.",
+        "Cache-Verlust erkennen und nie einen fehlenden Block als gültig behandeln; write/read Fehler typisieren."
+      ],
+      "deliverables": [
+        "CacheBackendInterface, NextcloudCacheBackend und Blocktests"
+      ],
+      "acceptance": [
+        "Eviction/Schemafehler invalidieren Frische; Instanz- und App-Isolation nachgewiesen."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-011",
+        "REQ-015",
+        "REQ-016",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-004",
+        "TASK-009"
+      ],
+      "decision_ids": [
+        "DEC-012",
+        "DEC-020",
+        "DEC-022"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-007"
+      ],
+      "blocker_ids": [
+        "BLOCK-002"
+      ]
+    },
+    {
+      "id": "TASK-014",
+      "title": "AppData-Fallback und Cache-Gültigkeit implementieren",
+      "objective": "AppData-Fallback und Cache-Gültigkeit implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "IAppData in eigenem Namensraum verwenden; pro Durchlauf Backend eindeutig auswählen, Fallback nicht mitten im Lauf.",
+        "Immutable Blöcke und abgesicherte Manifest-Veröffentlichung aus TASK-004 umsetzen; fehlende/inkonsistente Referenzen erkennen.",
+        "lastSuccessfulRefresh, lastAttemptState, observedAt und Vollständigkeit getrennt bewerten; <=900 s nur bei vollständiger, lesbarer Generation; DEC-019 bestätigen.",
+        "Retention unabhängig von Frische verwalten; alte Blöcke nur nach Referenzprüfung bereinigen; kein öffentliches DAV/HTTP."
+      ],
+      "deliverables": [
+        "AppDataCacheBackend, CacheManager und FreshnessEvaluator"
+      ],
+      "acceptance": [
+        "Ohne verteilten Cache funktioniert Fallback nur mit sicherer Koordination; alter Erfolgstimestamp wird bei Fehler nicht erneuert; Cacheverlust wird erkannt."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-011",
+        "REQ-012",
+        "REQ-015",
+        "REQ-021",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-005",
+        "TASK-013"
+      ],
+      "decision_ids": [
+        "DEC-008",
+        "DEC-009",
+        "DEC-013",
+        "DEC-019",
+        "DEC-020",
+        "DEC-022"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-007",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-002"
+      ]
+    },
+    {
+      "id": "TASK-015",
+      "title": "Refresh-Start und instanzweite Arbeitsclaims implementieren",
+      "objective": "Refresh-Start und instanzweite Arbeitsclaims implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Gemeinsamen Kontrollzustand aus Prototyp verwenden; unter kurzer exklusiver Sperre startOrJoin() atomar ausführen.",
+        "Automatischen Start nur bei ungültigem Cache; manueller Start unabhängig von Alter, aber bestehende aktive Generation zurückgeben.",
+        "Module und Quota-Stapel per Claim mit Generation, Token, Deadline und eindeutiger Arbeits-ID beanspruchen; gleiche Arbeit nicht doppelt zulassen.",
+        "Unzulässige Requests ohne Schreibwirkung beenden; Lock in finally lösen, lange Abfragen außerhalb Lock."
+      ],
+      "deliverables": [
+        "RefreshCoordinator Start/Claim und Race-Tests"
+      ],
+      "acceptance": [
+        "Parallele Klicks liefern gleiche Generation; keine doppelten Modul-/Batchclaims; keine ungesicherte Erfassung."
+      ],
+      "requirement_ids": [
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015"
+      ],
+      "depends_on": [
+        "TASK-004",
+        "TASK-013"
+      ],
+      "decision_ids": [
+        "DEC-007",
+        "DEC-010",
+        "DEC-020",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-004",
+        "RISK-005"
+      ],
+      "blocker_ids": [
+        "BLOCK-002"
+      ]
+    },
+    {
+      "id": "TASK-016",
+      "title": "Quota-Stapelverarbeitung und Ergebnis-Commit implementieren",
+      "objective": "Quota-Stapelverarbeitung und Ergebnis-Commit implementieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Stapel ausschließlich aus serverseitigem Inventar wählen und kontrolliert claimen; initial 50, maximal ein aktiver Stapel nach Profil.",
+        "Pro UID lesen, Fehler isoliert als unknown/stale speichern, restlichen Stapel verarbeiten; Fortschritt aus bestätigten UID-Status berechnen.",
+        "Ergebnisse in unveränderlichem Block schreiben; unter Koordinationssperre Generation/Claim/Manifest-Revision prüfen und nur aktuellen Claim veröffentlichen.",
+        "Auf Abbruch/Fehler keinen falschen Fortschritt setzen; Duplicate-Commit idempotent zurückgeben, alte Ergebnisse verwerfen."
+      ],
+      "deliverables": [
+        "QuotaMetrics, BatchScheduler und Commit-Mechanismus"
+      ],
+      "acceptance": [
+        "Teilergebnisse sofort sichtbar; pro UID genau ein terminaler Status; alte Generation schreibt nicht; keine doppelte Arbeit."
+      ],
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-019"
+      ],
+      "depends_on": [
+        "TASK-011",
+        "TASK-012",
+        "TASK-014",
+        "TASK-015"
+      ],
+      "decision_ids": [
+        "DEC-009",
+        "DEC-011",
+        "DEC-020",
+        "DEC-021",
+        "DEC-022",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-002",
+        "RISK-003",
+        "RISK-004",
+        "RISK-005",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-017",
+      "title": "Abbruch, Lease und sichere Wiederaufnahme umsetzen",
+      "objective": "Abbruch, Lease und sichere Wiederaufnahme umsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Aktivitätsmarke nur von autorisierten offenen Clients pflegen; Status-Polling auf aktive Laufzeit begrenzen.",
+        "Bei Ende der Aktivität Ablauf prüfen; alten Lauf als abgebrochen markieren, keine Folgestapel starten; bereits laufende Requests höchstens auslaufen lassen.",
+        "Neue Generation erst bei nachgewiesenem sicheren Ende der alten Arbeit zulassen; ohne Nachweis fail closed.",
+        "Späte Commits durch Generation und Claim abweisen; vorhandene Werte behalten und alten Erfolgszeitstempel nicht erhöhen."
+      ],
+      "deliverables": [
+        "Timeout-/Recovery-Logik und Fault-Injection-Tests"
+      ],
+      "acceptance": [
+        "Abbruch wird nach definierter Grenze erkannt; Button nach terminaler Antwort frei; neue Arbeit nicht vor Drain; alte Generation unveröffentlichbar."
+      ],
+      "requirement_ids": [
+        "REQ-009",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-005",
+        "TASK-014",
+        "TASK-015"
+      ],
+      "decision_ids": [
+        "DEC-014",
+        "DEC-019",
+        "DEC-020",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-002"
+      ]
+    },
+    {
+      "id": "TASK-018",
+      "title": "Strikte Abschlussprüfung und Publikation umsetzen",
+      "objective": "Strikte Abschlussprüfung und Publikation umsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Terminalität aller Module und Claims prüfen, vollständige Inventarabdeckung und UID-Abgleich verifizieren.",
+        "Fehlende Quota-Werte, Backend-Fehler, fehlende Blöcke, unbekannte Konto-Statuswerte oder unvollständige Zählung nicht als vollständig behandeln; Status „nicht initialisiert“ (DEC-031) gilt als erfasst.",
+        "Nur unter Sperre und aktueller Generation erfolgreiches Manifest publizieren und letzten Erfolgszeitpunkt setzen; alte Benutzer nur bei nachweislich vollständigem Inventar entfernen.",
+        "Bei Teilfehler alte Werte und neue erfolgreiche Blöcke behalten, failure/partial mit Erfassungszeiten setzen, kein Timestamp-Update; Sperre terminal freigeben."
+      ],
+      "deliverables": [
+        "FinalizeService, Konsistenz-/Vollständigkeitstests"
+      ],
+      "acceptance": [
+        "Nur vollständiger Erfolg erneuert Timestamp; dauerhaft fehlender oder unbekannter Benutzerwert führt zu ungültigem Cache, keine Retry-Schleife; „nicht initialisiert“ (DEC-031) verhindert Erfolg nicht."
+      ],
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-007",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-017"
+      ],
+      "decision_ids": [
+        "DEC-008",
+        "DEC-009",
+        "DEC-017",
+        "DEC-019",
+        "DEC-020",
+        "DEC-028",
+        "DEC-031"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-002",
+        "RISK-003",
+        "RISK-004",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-019",
+      "title": "HTTP-Orchestrierung und Status-Endpunkte integrieren",
+      "objective": "HTTP-Orchestrierung und Status-Endpunkte integrieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Backend",
+      "phase": "Koordination",
+      "milestone_id": "MS-005",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Interne /state, /users, /refresh, /refresh/storage, /refresh/users, /refresh/quota-batch, /refresh/status anbinden.",
+        "Jeden Aufruf autorisieren und validieren; Session-Lock nach Autorisierung gemäß geprüfter API kurz halten, nicht über lange Metrikabfrage.",
+        "Storage und Count getrennt parallel ausführen; Batch-Fortsetzung aus UI; bei JOIN nur freie Claims, Status nur lesen.",
+        "Fehlerantworten und Cache-Pagination begrenzen; Status für fehlende sichere Koordination zurückgeben.",
+        "Bei laufendem Inventar liefert /refresh/users einen begrenzten nächsten Schritt oder eine vorläufige Anzahl; Quota-Batch wartet ausschließlich auf einen belegten, freigegebenen Inventarbereich bzw. das vollständige Inventar (einfacher Startvorschlag: vollständiges Inventar)."
+      ],
+      "deliverables": [
+        "Controller-Integration mit parallelen HTTP-Tests"
+      ],
+      "acceptance": [
+        "Kein Modul wartet auf andere lange Session-Requests; kein Hintergrundjob, kein externer Endpoint."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-013",
+        "REQ-014",
+        "REQ-018",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-008",
+        "TASK-010",
+        "TASK-015",
+        "TASK-016",
+        "TASK-017",
+        "TASK-018"
+      ],
+      "decision_ids": [
+        "DEC-007",
+        "DEC-010",
+        "DEC-018",
+        "DEC-022"
+      ],
+      "risk_ids": [
+        "RISK-004",
+        "RISK-005",
+        "RISK-007",
+        "RISK-008"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-020",
+      "title": "Dashboard-Shell und Storage-/User-Karten entwickeln",
+      "objective": "Dashboard-Shell und Storage-/User-Karten entwickeln als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Frontend",
+      "phase": "Frontend",
+      "milestone_id": "MS-006",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Eigenständige Nextcloud-UI nach freigegebenem Briefing erstellen; Kopfbereich, Zeitstempel, vier Karten und Dateisystemauslastung.",
+        "Loading, stale, partial, unknown, unavailable und error textuell kennzeichnen; keine Anzeige von 0 bei Unbekannt.",
+        "Komponenten mit fiktiven DTO-Fixtures, responsive, Theme und Tastaturtests entwickeln."
+      ],
+      "deliverables": [
+        "Dashboard-Shell, Metrikkarten und UI-Tests"
+      ],
+      "acceptance": [
+        "Keine Kopie von ownCloud; Cache-Daten sind ohne Refresh sichtbar; Zustände unterscheidbar."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-007",
+        "REQ-020"
+      ],
+      "depends_on": [
+        "TASK-008",
+        "TASK-009"
+      ],
+      "decision_ids": [
+        "DEC-018",
+        "DEC-022",
+        "DEC-027",
+        "DEC-030"
+      ],
+      "risk_ids": [
+        "RISK-006",
+        "RISK-007",
+        "RISK-010"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-021",
+      "title": "Quota-Tabelle und Cache-basierte Navigation umsetzen",
+      "objective": "Quota-Tabelle und Cache-basierte Navigation umsetzen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Frontend",
+      "phase": "Frontend",
+      "milestone_id": "MS-006",
+      "status": "planned",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Tabelle mit UID, Anzeigename, Status, Quota, Belegung, Rest, Auslastung und Zeit-/Fehlerstatus erstellen; Status „Nicht initialisiert“ als Text ohne Verbrauchs-/Restwert (DEC-031).",
+        "Suche über UID/Anzeigename, stabile Sortierung nach Rohwerten, Null/unlimited-Regel und Paginierung aus /users-Cache-Vertrag implementieren.",
+        "Überzogene Quotas numerisch >100 %, Balken capped; Nullquota ohne Division. Keine persistenten Browserdaten.",
+        "Teilergebnisse und alte Werte markieren; UI-Aktionen dürfen keine Metrikenerfassung auslösen."
+      ],
+      "deliverables": [
+        "QuotaTable-Komponente, Such-/Sortier-/Paging-Tests"
+      ],
+      "acceptance": [
+        "Alle bestätigten Felder sichtbar, unbegrenzt korrekt; Filter/Seitenwechsel nur Cache-Lesen."
+      ],
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-009",
+        "TASK-020"
+      ],
+      "decision_ids": [
+        "DEC-005",
+        "DEC-015",
+        "DEC-022",
+        "DEC-030",
+        "DEC-031"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-005",
+        "RISK-007"
+      ],
+      "blocker_ids": []
+    },
+    {
+      "id": "TASK-022",
+      "title": "Progressive Aktualisierung und Multi-Admin-UI integrieren",
+      "objective": "Progressive Aktualisierung und Multi-Admin-UI integrieren als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Frontend",
+      "phase": "Frontend",
+      "milestone_id": "MS-006",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Beim Öffnen Cache zuerst lesen; nur bei ungültigem/fehlendem Cache startOrJoin, manueller Button erzwingt Start oder JOIN.",
+        "Drei modulare Requests parallel starten, Quota-Stapel sequentiell und begrenzt; Resultate jeweils anzeigen.",
+        "Während aktivem Lauf Status/Cache abrufen; Button deaktivieren, Abschluss/Fehler/Abbruch aktiviert ihn wieder.",
+        "Bei Navigation Requests/Timer beenden; keine periodische Neuerfassung, kein Retry-Loop; bei Sitzungsverlust Anzeige schließen und Daten verwerfen."
+      ],
+      "deliverables": [
+        "RefreshClient, UI-Zustandsmaschine und E2E-Fixtures"
+      ],
+      "acceptance": [
+        "Schnelle Module erscheinen vor langsamen; mehrere Admins teilen Lauf; Schließen startet keine Hintergrundarbeit."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-020",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-019",
+        "TASK-020",
+        "TASK-021"
+      ],
+      "decision_ids": [
+        "DEC-007",
+        "DEC-008",
+        "DEC-009",
+        "DEC-010",
+        "DEC-011",
+        "DEC-014",
+        "DEC-019",
+        "DEC-021",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-004",
+        "RISK-005",
+        "RISK-007",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-023",
+      "title": "Funktions- und Integrationsregression ausführen",
+      "objective": "Funktions- und Integrationsregression ausführen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "QA",
+      "phase": "Integration und Tests",
+      "milestone_id": "MS-007",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Alle fachlichen TEST-Fälle mit synthetischen Konten, Mounts und Quotas ausführen; je unterstützter Version dokumentieren.",
+        "Zeitgrenzen, frischer/staler Cache, Teilfehler, vollständiger Abschluss und Tabellenaktionen prüfen.",
+        "Nebenwirkungsprüfung für nicht initialisierte Konten wiederholen; Fehler nicht in scheinbare Null umwandeln."
+      ],
+      "deliverables": [
+        "Reproduzierbares Testprotokoll mit Version/Fixture/Ergebnis"
+      ],
+      "acceptance": [
+        "Alle Muss-Fälle bestehen; Abweichungen als Defekt oder offene Entscheidung, nicht als Erfolg."
+      ],
+      "requirement_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-016",
+        "REQ-018",
+        "REQ-019",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-019",
+        "TASK-022"
+      ],
+      "decision_ids": [
+        "DEC-017",
+        "DEC-019",
+        "DEC-028"
+      ],
+      "risk_ids": [
+        "RISK-001",
+        "RISK-002",
+        "RISK-006",
+        "RISK-008",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-024",
+      "title": "Race-, Recovery- und Fallback-Tests ausführen",
+      "objective": "Race-, Recovery- und Fallback-Tests ausführen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "QA / Betrieb",
+      "phase": "Integration und Tests",
+      "milestone_id": "MS-007",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Synchronisierte parallele Admin-Clients und Mehrknotenbetrieb testen; Start, Claims, finalen Commit und Jobfreiheit beobachten.",
+        "Eviction, AppData-Teilwrite, Prozessabsturz, Lease-Ablauf, Backend-Wechsel, alte Antwort und Schemawechsel injizieren.",
+        "Nachweisen, dass keine stale Generation veröffentlicht und keine neue Arbeit vor sicherem Ende gestartet wird."
+      ],
+      "deliverables": [
+        "Race-/Crash-/Recovery-Bericht und Nachweisdaten"
+      ],
+      "acceptance": [
+        "Keine doppelten Claims, kein alter Commit, keine falsche Frische; bei unsicherer Sperre fail closed."
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ],
+      "depends_on": [
+        "TASK-019",
+        "TASK-022"
+      ],
+      "decision_ids": [
+        "DEC-020",
+        "DEC-025",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-025",
+      "title": "Security-, Datenschutz- und Lizenzprüfung durchführen",
+      "objective": "Security-, Datenschutz- und Lizenzprüfung durchführen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Security / QA",
+      "phase": "Integration und Tests",
+      "milestone_id": "MS-007",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Alle Routen methodenbezogen als Admin, normaler/delegierter Benutzer, anonym, mit fehlendem CSRF und entzogenen Rechten prüfen.",
+        "Versuche auf manipulierte UID-/Pfad-/Page-/Sort-/Generationseingaben, XSS, Cache-Direktzugriff, Log-/Browserpersistenz und Datenabfluss testen.",
+        "Abhängigkeiten und Lizenzen prüfen, Herkunft der UI-Assets dokumentieren; keine Telemetrie.",
+        "Deinstallations- und Retention-Verhalten app-eigener Daten bewerten; keine Nutzerdateien löschen."
+      ],
+      "deliverables": [
+        "Security-/Privacy-/Lizenzbericht mit Befunden und Retests"
+      ],
+      "acceptance": [
+        "Keine ungeklärte kritische/hohe Sicherheitslücke; keine Metriken für Nicht-Admins; keine unerlaubte Datenübermittlung."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-016",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-008",
+        "TASK-019",
+        "TASK-022"
+      ],
+      "decision_ids": [
+        "DEC-003",
+        "DEC-018",
+        "DEC-022",
+        "DEC-027"
+      ],
+      "risk_ids": [
+        "RISK-007",
+        "RISK-008",
+        "RISK-010"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-026",
+      "title": "Last- und Skalierungsprofil messen",
+      "objective": "Last- und Skalierungsprofil messen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "QA / Betrieb",
+      "phase": "Integration und Tests",
+      "milestone_id": "MS-007",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Synthetische 100/1.000/10.000 Nutzer als Vorschlag verwenden; lokale und verzögerte Backendfälle, große Bytewerte und Speicherblöcke.",
+        "Requestdauer p50/p95/max, PHP-Spitzen-RAM, Cache-Bedarf, Backendlast, UI-Reaktion, Abbrüche und Stapelgrenzen messen.",
+        "Stapelgröße/Timeout/Retention/Lease/Backoff anhand Messwerten einstellen; neue Werte freigeben und Regression wiederholen."
+      ],
+      "deliverables": [
+        "Lasttestbericht, genehmigtes Betriebsprofil und offene Kapazitätsgrenzen"
+      ],
+      "acceptance": [
+        "Keine unbeschränkten Requests oder Retry-Schleifen; sichere Koordination auch an Grenzen; konkrete Grenzwerte dokumentiert."
+      ],
+      "requirement_ids": [
+        "REQ-010",
+        "REQ-013",
+        "REQ-015",
+        "REQ-017",
+        "REQ-022"
+      ],
+      "depends_on": [
+        "TASK-005",
+        "TASK-019",
+        "TASK-022"
+      ],
+      "decision_ids": [
+        "DEC-021",
+        "DEC-026",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-027",
+      "title": "Versionsmatrix und Freigabe-Gate zusammenführen",
+      "objective": "Versionsmatrix und Freigabe-Gate zusammenführen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Architektur / QA",
+      "phase": "Integration und Tests",
+      "milestone_id": "MS-007",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Wartungsplan und unterstützte stabile Tags erneut prüfen; Testmatrix pro Kombination aktualisieren.",
+        "Alle Test- und Prototypnachweise zu REQ-IDs zuordnen; offene Defekte und Blocker prüfen.",
+        "App-Metadaten an nachgewiesene Versionsgrenzen anpassen; Produktverantwortung entscheidet über offene Vorschläge und Releaseumfang."
+      ],
+      "deliverables": [
+        "Freigabe-Dossier mit unterstützten Tags, Testmatrix und Entscheidungsliste"
+      ],
+      "acceptance": [
+        "Alle bestätigten Muss-Anforderungen nachgewiesen; keine offenen BLOCK-001/002/003; fehlende Nachweise verhindern Release."
+      ],
+      "requirement_ids": [
+        "REQ-017",
+        "REQ-018",
+        "REQ-020",
+        "REQ-021",
+        "REQ-022"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-024",
+        "TASK-025",
+        "TASK-026"
+      ],
+      "decision_ids": [
+        "DEC-006",
+        "DEC-018",
+        "DEC-026",
+        "DEC-027"
+      ],
+      "risk_ids": [
+        "RISK-008",
+        "RISK-010"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-028",
+      "title": "Reproduzierbares Release-Artefakt vorbereiten",
+      "objective": "Reproduzierbares Release-Artefakt vorbereiten als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Build / Release",
+      "phase": "Release und Betrieb",
+      "milestone_id": "MS-008",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "CI-Build aus freigegebenem Commit mit gelockten Abhängigkeiten, Versionsmetadaten und Lizenzdateien; Artefakt-Hash erzeugen.",
+        "Install/Enable/Disable, Upgrade und Deinstallation auf isolierten Zielversionen prüfen.",
+        "Keine Nutzerdateien ändern; Cache-Schemawechsel invalidiert alten Stand, nur app-eigene Daten bereinigen.",
+        "Releasekanal und Signatur-/Veröffentlichungsanforderungen bestätigen; keine automatische Veröffentlichung."
+      ],
+      "deliverables": [
+        "Release-Kandidat, Hash, Build-/Installnachweise"
+      ],
+      "acceptance": [
+        "Reproduzierbare Version; nur geprüfte Hauptversionen; Install/Upgrade/Disable/Rückfall erfolgreich."
+      ],
+      "requirement_ids": [
+        "REQ-017",
+        "REQ-018",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "depends_on": [
+        "TASK-027"
+      ],
+      "decision_ids": [
+        "DEC-006",
+        "DEC-018",
+        "DEC-027"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-007",
+        "RISK-008",
+        "RISK-010"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    },
+    {
+      "id": "TASK-029",
+      "title": "Betriebsrunbook, Pilot und Rückfall abnehmen",
+      "objective": "Betriebsrunbook, Pilot und Rückfall abnehmen als separat prüfbaren Liefergegenstand umsetzen.",
+      "owner_role": "Betrieb / Produktverantwortung",
+      "phase": "Release und Betrieb",
+      "milestone_id": "MS-008",
+      "status": "blocked",
+      "estimate": "Offen – nach Prototypnachweisen und Aufwandsschätzung je Arbeitsschritt in Personentagen bewerten; keine belastbare Kapazität vorgegeben.",
+      "prerequisites": [
+        "Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.",
+        "Testdaten isoliert; keine Produktivkonten oder Produktivänderungen."
+      ],
+      "steps": [
+        "Runbook für Voraussetzungen, Cache/Fallback, Sperrfehler, dauerhaft unvollständige Quotas, Logging und keine automatische Neuerfassung verfassen.",
+        "Isolierte Pilotinstanz mit repräsentativen Mounts und Backends einrichten; vor Änderungen Betreiberfreigabe, Konfig-/AppData-Backup nach Betriebsstandard.",
+        "Pilotprüfungen einschließlich Deaktivieren bei aktiven Requests, sicheres Drain, Rollback/Neuaufbau des Caches ausführen; keine Core-Daten ändern.",
+        "Ergebnis mit REQ/Test-Nachweisen und bekannten Grenzen dokumentieren; menschliche Abnahme und Rolloutentscheidung einholen."
+      ],
+      "deliverables": [
+        "Runbook, Pilot-/Rollbackprotokoll, Übergabecheckliste"
+      ],
+      "acceptance": [
+        "Betreiber kann Fehler erkennen und sicher zurückfallen; keine Freigabe ohne dokumentierte Abnahme."
+      ],
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-007",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-021",
+        "REQ-022"
+      ],
+      "depends_on": [
+        "TASK-028"
+      ],
+      "decision_ids": [
+        "DEC-019",
+        "DEC-025",
+        "DEC-026",
+        "DEC-027",
+        "DEC-029"
+      ],
+      "risk_ids": [
+        "RISK-003",
+        "RISK-004",
+        "RISK-005",
+        "RISK-007",
+        "RISK-009"
+      ],
+      "blocker_ids": [
+        "BLOCK-001",
+        "BLOCK-002",
+        "BLOCK-003"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "TEST-001",
+      "title": "T-01 – Erststart und progressive Module",
+      "kind": "E2E",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "task_ids": [
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-019",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Leerer Cache, Admin, absichtlich verzögertes Quota-Backend."
+      ],
+      "steps": [
+        "App öffnen; Netzwerk- und UI-Zeitpunkte protokollieren.",
+        "Speicher-/Count-Antworten vor Quota-Stapeln liefern; Cache nach jedem Commit lesen."
+      ],
+      "expected": [
+        "Drei unabhängige Module gestartet; schnelle Ergebnisse sichtbar und gespeichert vor Quota-Abschluss; zuletzt kompletter Timestamp."
+      ]
+    },
+    {
+      "id": "TEST-002",
+      "title": "T-02 – 900-Sekunden-Gültigkeit",
+      "kind": "Unit / E2E",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-012",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-014",
+        "TASK-018",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Fake-Clock, vollständiger lesbarer Cache, DEC-019 abgestimmt."
+      ],
+      "steps": [
+        "Bei Alter 0, 899, 900 und 901 s App öffnen.",
+        "Einen Block bei 100 s entfernen; erneut öffnen."
+      ],
+      "expected": [
+        "Bis einschließlich 900 s keine Erfassung, sofern alle Daten intakt; bei 901 s oder fehlendem Block genau ein Refresh; alte Daten weiterhin sichtbar."
+      ]
+    },
+    {
+      "id": "TEST-003",
+      "title": "T-03 – Manueller Refresh bei frischem Cache",
+      "kind": "E2E",
+      "requirement_ids": [
+        "REQ-009",
+        "REQ-013"
+      ],
+      "task_ids": [
+        "TASK-015",
+        "TASK-019",
+        "TASK-022",
+        "TASK-024"
+      ],
+      "prerequisites": [
+        "Frischer Cache, zwei Admin-Tabs."
+      ],
+      "steps": [
+        "Einmal Aktualisieren klicken; erneut klicken bzw. parallel direkt POST senden.",
+        "Modulfehler simulieren und Endzustand beobachten."
+      ],
+      "expected": [
+        "Genau ein neuer Durchlauf; Button während aktivem Lauf deaktiviert; Join statt Doppelstart; nach terminalem Fehler freigegeben."
+      ]
+    },
+    {
+      "id": "TEST-004",
+      "title": "T-04 – Instanzweiter Single-Flight",
+      "kind": "Integration / Race",
+      "requirement_ids": [
+        "REQ-010",
+        "REQ-013",
+        "REQ-015"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-015",
+        "TASK-016",
+        "TASK-019",
+        "TASK-024"
+      ],
+      "prerequisites": [
+        "Zwei autorisierte Clients auf getrennten Prozessen/Knoten; Race-Barrier."
+      ],
+      "steps": [
+        "Start gleichzeitig senden, Claims für dasselbe Modul und Quota-Stapel konkurrieren lassen.",
+        "Commit-Reihenfolge vertauschen und Cache prüfen."
+      ],
+      "expected": [
+        "Identische aktive Generation; exakt ein Claim je Arbeit; keine doppelten Quota-Stapel; konsistentes Manifest."
+      ]
+    },
+    {
+      "id": "TEST-005",
+      "title": "T-05 – Teilfehler und strikte Vollständigkeit",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-011",
+        "REQ-012",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-012",
+        "TASK-014",
+        "TASK-016",
+        "TASK-018",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Vollständiger vorheriger Cache, anschließend ein UID-Fehler und ein Modulfehler."
+      ],
+      "steps": [
+        "Refresh auslösen; erfolgreiche und fehlerhafte Module/UIDs beobachten.",
+        "lastSuccessfulRefresh, observedAt und errorCode vor/nach vergleichen."
+      ],
+      "expected": [
+        "Erfolgreiche Werte sofort gespeichert; alte Fehlerwerte stale; kein neuer Erfolgszeitpunkt; gemischter Stand nach bestätigter DEC-019 ungültig."
+      ]
+    },
+    {
+      "id": "TEST-006",
+      "title": "T-06 – Abbruch, Drain und verspäteter Commit",
+      "kind": "Integration / Fault injection",
+      "requirement_ids": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-015",
+        "TASK-017",
+        "TASK-018",
+        "TASK-024"
+      ],
+      "prerequisites": [
+        "Aktive Generation, ein verzögerter Request, definierte sichere Zeitgrenze."
+      ],
+      "steps": [
+        "Letzten Client schließen; vor Ablauf neuen Start versuchen.",
+        "Nach sicherem Ende/Drain neue Generation starten; verspäteten Commit der alten einspeisen."
+      ],
+      "expected": [
+        "Alte Ergebnisse bleiben; kein neuer Timestamp durch Abbruch; vor sicherem Ende keine konkurrierende Arbeit; alter Commit verworfen; neuer Lauf verarbeitet alle Module neu."
+      ]
+    },
+    {
+      "id": "TEST-007",
+      "title": "T-07 – AppData ohne verteilten Cache",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-013",
+        "REQ-015"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-024"
+      ],
+      "prerequisites": [
+        "Profil ohne verteilten Cache, AppData funktionsfähig, getrennte Prozesse."
+      ],
+      "steps": [
+        "Start und Commit in AppData durchführen, Race und fehlende Sperrfähigkeit simulieren.",
+        "Primärbackend während Lauf ausfallen lassen."
+      ],
+      "expected": [
+        "Fallback teilt Daten instanzweit, sofern sicher; bei fehlender Koordination kein Refresh; kein Backendwechsel im laufenden Durchlauf."
+      ]
+    },
+    {
+      "id": "TEST-008",
+      "title": "T-08 – Physische Dateisystemsicht",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-002",
+        "REQ-016",
+        "REQ-017"
+      ],
+      "task_ids": [
+        "TASK-010",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Lokales FS, serverseitig eingebundenes NFS/SMB, Container-Volume und Object-Storage-Konfiguration."
+      ],
+      "steps": [
+        "Provider je Profil ausführen; Werte mit Prozesssicht des erlaubten Pfads vergleichen; Shared-FS, Fehler/Reserve und unplausible Werte testen."
+      ],
+      "expected": [
+        "total/free/used korrekt nach Definition; klare Dateisystembeschriftung; Object Storage nicht fälschlich lokal gemessen; kein Scan/Shell im Produkt."
+      ]
+    },
+    {
+      "id": "TEST-009",
+      "title": "T-09 – Quota-Grenzwerte",
+      "kind": "Unit / Integration",
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-012",
+        "REQ-019"
+      ],
+      "task_ids": [
+        "TASK-003",
+        "TASK-012",
+        "TASK-016",
+        "TASK-018",
+        "TASK-021",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Fixture mit Standardquota, 100 GB, 0, überschritten, unlimited und unknown; uninitialisiertes Konto."
+      ],
+      "steps": [
+        "Effektives Quota und Verbrauch lesen; finite Rest-/Prozentwerte berechnen; unknown und Fehler injizieren."
+      ],
+      "expected": [
+        "Unbegrenzt für Gesamt/Rest, Verbrauch separat; Nullquota ohne Division; >100 % numerisch; unknown niemals 0; keine Initialisierung; fehlender/unbekannter Wert verhindert Erfolg; nachweislich nicht initialisiertes Konto ergibt Status „nicht initialisiert“ ohne Zahlenwert und verhindert Erfolg nicht (DEC-031)."
+      ]
+    },
+    {
+      "id": "TEST-010",
+      "title": "T-10 – Alle verfügbaren Benutzer-Backends",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "task_ids": [
+        "TASK-002",
+        "TASK-003",
+        "TASK-011",
+        "TASK-012",
+        "TASK-018",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Vorab erwartete UID-Menge pro lokalem und externem Backend; deaktivierte, nie angemeldete Konten."
+      ],
+      "steps": [
+        "Paginieren, Backend ohne Count-Unterstützung und doppelte UID simulieren; vorher/nachher Konto-/Ordnerzustand vergleichen.",
+        "Einen Backend-Ausfall und fehlende Quota-Werte simulieren."
+      ],
+      "expected": [
+        "Vollständige eindeutige UID-Menge bei erfolgreichem Lauf; unvollständige Abdeckung verhindert Abschluss; keine Benutzerordner-/Kontenänderung; nie angemeldete Konten mit Status „nicht initialisiert“ (DEC-031)."
+      ]
+    },
+    {
+      "id": "TEST-011",
+      "title": "T-11 – Cache-basierte Tabelle",
+      "kind": "E2E",
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "task_ids": [
+        "TASK-020",
+        "TASK-021",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Mischung finite, unlimited, unknown, stale; Tabelle über mehrere Seiten."
+      ],
+      "steps": [
+        "UID/Anzeigename suchen; jede relevante Spalte sortieren und Seiten wechseln; während Refresh wiederholen.",
+        "Netzwerktrace auf Erfassungs-Requests prüfen."
+      ],
+      "expected": [
+        "Nur Cache-Leserouten; stabile Sortierung/Paging, alle Felder und Ladezustände; keine neue Erfassung."
+      ]
+    },
+    {
+      "id": "TEST-012",
+      "title": "T-12 – Authentisierung, Admin-Gate und CSRF",
+      "kind": "Security",
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-018",
+        "REQ-021"
+      ],
+      "task_ids": [
+        "TASK-008",
+        "TASK-019",
+        "TASK-025"
+      ],
+      "prerequisites": [
+        "Admin, Gruppenadmin, delegierter Admin, Normaluser, anonym; CSRF-Token fehlend/ungültig."
+      ],
+      "steps": [
+        "Jede interne Route direkt aufrufen, auch während Refresh; Adminrecht entziehen; GET-Schreibversuch.",
+        "Response/Cache-Header und Navigation prüfen."
+      ],
+      "expected": [
+        "Nur globale Admins erhalten Daten; fehlende Rechte verweigern Folgerequest; mutierende Requests erfordern CSRF; No-Store und keine öffentliche Route."
+      ]
+    },
+    {
+      "id": "TEST-013",
+      "title": "T-13 – Cacheverlust, beschädigte Daten, Upgrade",
+      "kind": "Integration / Recovery",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-011",
+        "REQ-012",
+        "REQ-014",
+        "REQ-015",
+        "REQ-021",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-013",
+        "TASK-014",
+        "TASK-017",
+        "TASK-018",
+        "TASK-024",
+        "TASK-028"
+      ],
+      "prerequisites": [
+        "Cache vollständig; Backend-Eviction, AppData-Teilwrite, Schemaänderung simulierbar."
+      ],
+      "steps": [
+        "Manifest-Block entfernen oder verfälschen; alte Schema-Version laden; Neustart/Backendwechsel simulieren.",
+        "Refresh auslösen und alte Resultate erneut senden."
+      ],
+      "expected": [
+        "Keine falsche Frische; nur konsistente Blöcke sichtbar; kontrollierter Neuaufbau; app-eigene Cache-Daten ohne Nutzerdatenänderung."
+      ]
+    },
+    {
+      "id": "TEST-014",
+      "title": "T-14 – Große Benutzerbestände",
+      "kind": "Last / Integration",
+      "requirement_ids": [
+        "REQ-010",
+        "REQ-013",
+        "REQ-015",
+        "REQ-022"
+      ],
+      "task_ids": [
+        "TASK-016",
+        "TASK-019",
+        "TASK-022",
+        "TASK-026"
+      ],
+      "prerequisites": [
+        "Profil und Messwerkzeuge festgelegt; synthetische 100/1.000/10.000 Konten als Startvorschlag."
+      ],
+      "steps": [
+        "Refresh mit langsamen Backends, gleichzeitiger UI-Navigation und großen Quotas messen; Stapel-/Cachegröße und Timeoutgrenzen variieren.",
+        "Messungen gegen genehmigtes Profil auswerten.",
+        "Inventar über mehrere HTTP-Requests mit fortsetzbarem Cursor und begrenztem Budget testen; fehlenden Cursorfortschritt als Fehler prüfen."
+      ],
+      "expected": [
+        "Begrenzte Requests/Memory/Cache, UI bedienbar, kein unkontrolliertes Polling; ein aktiver Quota-Stapel; gemessene Grenzwerte statt garantierter Dauer."
+      ]
+    },
+    {
+      "id": "TEST-015",
+      "title": "T-15 – Versions- und Scope-Regression",
+      "kind": "Matrix / Static / Integration",
+      "requirement_ids": [
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019"
+      ],
+      "task_ids": [
+        "TASK-001",
+        "TASK-007",
+        "TASK-019",
+        "TASK-023",
+        "TASK-027",
+        "TASK-028"
+      ],
+      "prerequisites": [
+        "Offizielle Wartungsmatrix mit konkreten Tags."
+      ],
+      "steps": [
+        "Auf jeder gepflegten Hauptversion Install/Enable und relevante Tests wiederholen.",
+        "Registrierte Routen/Jobs, Datenzugriffe, App-Metadaten und Provider-Vertrag prüfen."
+      ],
+      "expected": [
+        "Nur geprüfte Tags unterstützt; keine externe OCS/Metrics-API, Erfassungsjobs, Shell, direkte Core-Tabellenabfrage oder verbotene Initialisierung."
+      ]
+    },
+    {
+      "id": "TEST-016",
+      "title": "Manueller Fehler trotz jungem Altcache",
+      "kind": "Unit / Integration",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-011",
+        "REQ-012",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-014",
+        "TASK-018",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Letzter Erfolg 60 s alt; DEC-019 bestätigt."
+      ],
+      "steps": [
+        "Manuellen Lauf beginnen, einen permanent fehlenden UID-Wert injizieren; Status und Frische abfragen.",
+        "Tab offen lassen; anschließend neu öffnen."
+      ],
+      "expected": [
+        "Alter Timestamp unverändert, Frische false; im offenen Tab kein automatischer Retry; beim erneuten Öffnen ein neuer Versuch."
+      ]
+    },
+    {
+      "id": "TEST-017",
+      "title": "Referenzgestaltung, Theme und Accessibility",
+      "kind": "UI / Review",
+      "requirement_ids": [
+        "REQ-020"
+      ],
+      "task_ids": [
+        "TASK-006",
+        "TASK-020",
+        "TASK-021",
+        "TASK-025"
+      ],
+      "prerequisites": [
+        "Freigegebenes UI-Briefing und Asset-Lizenzentscheidung."
+      ],
+      "steps": [
+        "Hell-/Dunkelmodus, schmale Breite, Tastaturfokus, lokale Zahlenformate, Fehlertext und Kontrast prüfen; Referenzvergleich."
+      ],
+      "expected": [
+        "Eigenständiges UI ohne kopierte Assets; keine ausschließlich farbige Statusinformation."
+      ]
+    },
+    {
+      "id": "TEST-018",
+      "title": "Eingabevalidierung, Datenschutz und Lebenszyklus",
+      "kind": "Security / Recovery",
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-016",
+        "REQ-018",
+        "REQ-019",
+        "REQ-021"
+      ],
+      "task_ids": [
+        "TASK-008",
+        "TASK-014",
+        "TASK-019",
+        "TASK-021",
+        "TASK-025",
+        "TASK-028"
+      ],
+      "prerequisites": [
+        "Synthetische XSS-Anzeigenamen, ungültige UID-/Pfadparameter, AppData und Logs."
+      ],
+      "steps": [
+        "Manipulierte POST-/GET-Parameter einsenden; Cache-Datei über öffentliche Pfade/DAV abrufen versuchen; Browserstorage und Logs inspizieren.",
+        "Retention/Deinstallation app-eigener Blöcke prüfen; Nutzerdateien vorher/nachher vergleichen."
+      ],
+      "expected": [
+        "Parameter abgewiesen, Ausgaben escaped, keine Geheimnisse oder Telemetrie, Cache nicht öffentlich, keine Änderungen an Nutzerdaten."
+      ]
+    },
+    {
+      "id": "TEST-019",
+      "title": "Inventaränderung und leere Instanz",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-011",
+        "REQ-012"
+      ],
+      "task_ids": [
+        "TASK-002",
+        "TASK-011",
+        "TASK-016",
+        "TASK-018",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Leere Testmenge bzw. kontrollierte Benutzeränderung während Pagination."
+      ],
+      "steps": [
+        "Leeres vollständiges Inventar abschließen; anschließend UID hinzufügen/löschen oder Seiten doppeln während Lauf.",
+        "Count vs. Inventar und Manifest-Abdeckung abgleichen."
+      ],
+      "expected": [
+        "Leeres vollständiges Inventar erlaubt Count 0 und leere Tabelle; festgestellte Inkonsistenz verhindert Erfolg; unvollständige Liste entfernt keine alten UID."
+      ]
+    },
+    {
+      "id": "TEST-020",
+      "title": "Session-Lock und unabhängige Modulantworten",
+      "kind": "Integration",
+      "requirement_ids": [
+        "REQ-008",
+        "REQ-010",
+        "REQ-013",
+        "REQ-018"
+      ],
+      "task_ids": [
+        "TASK-008",
+        "TASK-019",
+        "TASK-022",
+        "TASK-023"
+      ],
+      "prerequisites": [
+        "Gleiche Admin-Sitzung; Quota-Request künstlich verzögert."
+      ],
+      "steps": [
+        "Storage-/Count- und Quota-Requests parallel auslösen; Autorisierungsstatus und Antwortzeit messen."
+      ],
+      "expected": [
+        "Storage/Count können vor langsamer Quota-Abfrage antworten; keine unsichere Session-Freigabe; nur ein Refresh."
+      ]
+    },
+    {
+      "id": "TEST-021",
+      "title": "Release, Pilot, Deaktivierung und Rückfall",
+      "kind": "Betrieb / Abnahme",
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-007",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-017",
+        "REQ-018",
+        "REQ-021",
+        "REQ-022"
+      ],
+      "task_ids": [
+        "TASK-027",
+        "TASK-028",
+        "TASK-029"
+      ],
+      "prerequisites": [
+        "Freigegebener Release-Kandidat, isolierte Pilotinstanz und Betreiber-Backup."
+      ],
+      "steps": [
+        "Installieren, Pilot durchführen, Refresh abbrechen/drainen, App deaktivieren und vorigen geprüften Build bzw. Deinstallation anwenden.",
+        "Cache nach Versionswechsel neu erfassen; Nutzerzustand prüfen."
+      ],
+      "expected": [
+        "Rollback ohne Core-/Nutzerdatenänderung, Cache neu aufbaubar; Pilot- und Betriebsnachweis, menschliche Releaseentscheidung."
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "BLOCK-001",
+      "description": "O-01: Nebenwirkungsfreier Verbrauchs-Leseweg für alle geforderten Benutzer je Version/Backend. Fachlich durch DEC-031 geklärt (nie initialisierte Konten = eigener Status); technischer Nachweis TASK-003 (Leseweg C1, Database/LDAP, 33/34/35) liegt vor; Gate-Abnahme MS-001 ausstehend.",
+      "impact": "Quota-Implementierung, Abschluss und Freigabe bis zur Gate-Abnahme blockiert; unbekannte/fehlerhafte Werte verhindern weiterhin strikten Erfolg.",
+      "status": "open",
+      "resolution_task_id": "TASK-003",
+      "affected_task_ids": [
+        "TASK-012",
+        "TASK-016",
+        "TASK-018",
+        "TASK-019",
+        "TASK-022",
+        "TASK-023",
+        "TASK-024",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027",
+        "TASK-028",
+        "TASK-029"
+      ],
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-012",
+        "REQ-016",
+        "REQ-017",
+        "REQ-019"
+      ]
+    },
+    {
+      "id": "BLOCK-002",
+      "description": "O-02: Instanzweite Atomarität und sichere AppData-Koordination trotz Eviction und Ausfall nicht belegt.",
+      "impact": "Cache/Refresh-Implementierung und Integration blockiert; ohne sicheren Mechanismus kein Refresh.",
+      "status": "open",
+      "resolution_task_id": "TASK-004",
+      "affected_task_ids": [
+        "TASK-005",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-017",
+        "TASK-018",
+        "TASK-019",
+        "TASK-022",
+        "TASK-023",
+        "TASK-024",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027",
+        "TASK-028",
+        "TASK-029"
+      ],
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ]
+    },
+    {
+      "id": "BLOCK-003",
+      "description": "O-03: Vollständige Enumeration für alle verfügbaren Backends nicht belegt.",
+      "impact": "Inventar, Count und Quota-Abschluss nicht freigabefähig; keine Abdeckung durch Count allein.",
+      "status": "open",
+      "resolution_task_id": "TASK-002",
+      "affected_task_ids": [
+        "TASK-011",
+        "TASK-016",
+        "TASK-018",
+        "TASK-019",
+        "TASK-022",
+        "TASK-023",
+        "TASK-024",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027",
+        "TASK-028",
+        "TASK-029"
+      ],
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ]
+    }
+  ],
+  "entry_flow_id": "FLOW-001",
+  "flows": [
+    {
+      "id": "FLOW-001",
+      "title": "Dashboard: Öffnen, Aktualisieren und Ergebnisanzeige",
+      "description": "UI-Hauptablauf. Verzweigung für initiales Öffnen, manuellen Start und aktiven Lauf. FLOW-002 koordiniert Start; Module werden unabhängig über HTTP gestartet; Storage (003), Inventar/Count (004), Quota-Stapel (005), Commit (006) und Abschluss (007) bilden die serverseitigen Detailflüsse. Kein persistenter Client-Hintergrundprozess. Bei JOIN werden nur noch freie Claims gestartet; bei NOOP Cache neu lesen und nicht als Fehler melden.",
+      "preconditions": [
+        "Angemeldeter Nextcloud-Client; keine Vorabannahme über Adminstatus."
+      ],
+      "inputs": [
+        "Öffnen oder manueller Klick",
+        "Cache-/Statusantworten"
+      ],
+      "outputs": [
+        "Dashboard mit aktuellen, alten oder fehlenden Werten",
+        "Terminaler UI-Status oder Zugriff verweigert"
+      ],
+      "loop_notes": "Status-Schleife nur bei aktiver Generation und offener autorisierter UI. Pollintervalle/Timeouts begrenzt; terminaler Zustand, Navigation oder Sessionverlust beendet Schleife. Keine periodische Neuerfassung.",
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-018",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-008",
+        "TASK-014",
+        "TASK-015",
+        "TASK-019",
+        "TASK-020",
+        "TASK-021",
+        "TASK-022"
+      ],
+      "test_ids": [
+        "TEST-001",
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-005",
+        "TEST-006",
+        "TEST-011",
+        "TEST-012",
+        "TEST-016",
+        "TEST-020"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "App öffnen / manueller Klick",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "decision",
+          "label": "Globaler Admin?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "end",
+          "label": "Zugriff verweigert",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "subprocess",
+          "label": "Cache lesen und prüfen",
+          "subprocess_id": "FLOW-009"
+        },
+        {
+          "id": "N-005",
+          "kind": "input_output",
+          "label": "Vorhandene Werte anzeigen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "decision",
+          "label": "Aktiver Lauf / manuell / ungültig?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "end",
+          "label": "Cache anzeigen; kein Refresh",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "subprocess",
+          "label": "Start oder Join",
+          "subprocess_id": "FLOW-002"
+        },
+        {
+          "id": "N-009",
+          "kind": "decision",
+          "label": "Aktive Generation erhalten?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "end",
+          "label": "NOOP: Cache; sonst Fehler anzeigen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "action",
+          "label": "Button sperren; freie Modulclaims parallel anstoßen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "action",
+          "label": "Freie Claims / Status / Cache lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-013",
+          "kind": "input_output",
+          "label": "Fertige Ergebnisse und Fortschritt anzeigen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-014",
+          "kind": "decision",
+          "label": "Terminal oder Client beendet?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-015",
+          "kind": "action",
+          "label": "Begrenzt nächsten UI-Schritt planen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-016",
+          "kind": "end",
+          "label": "Endstatus / UI geschlossen",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": "Nein"
+        },
+        {
+          "from": "N-002",
+          "to": "N-004",
+          "label": "Ja"
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-005",
+          "to": "N-006",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": "Nein"
+        },
+        {
+          "from": "N-006",
+          "to": "N-008",
+          "label": "Ja"
+        },
+        {
+          "from": "N-008",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": "Nein"
+        },
+        {
+          "from": "N-009",
+          "to": "N-011",
+          "label": "Ja"
+        },
+        {
+          "from": "N-011",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-012",
+          "to": "N-013",
+          "label": ""
+        },
+        {
+          "from": "N-013",
+          "to": "N-014",
+          "label": ""
+        },
+        {
+          "from": "N-014",
+          "to": "N-015",
+          "label": "Nein"
+        },
+        {
+          "from": "N-015",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-014",
+          "to": "N-016",
+          "label": "Ja"
+        }
+      ]
+    },
+    {
+      "id": "FLOW-002",
+      "title": "Refresh-Start und Single-Flight",
+      "description": "Der Start ist autorisiert und serverseitig atomar. Wiederaufnahme eines abgelaufenen Laufs nur nach FLOW-008; Wahl des Datenbackends nach FLOW-009. Automatische Anfrage prüft Frische erneut unter Koordination. Join liefert vorhandene Generation und keine zusätzliche Arbeit.",
+      "preconditions": [
+        "Globaler Admin und gültiger CSRF-POST; Backend-Kandidat ermittelt."
+      ],
+      "inputs": [
+        "manual oder auto",
+        "Aktivitäts- und Manifeststatus"
+      ],
+      "outputs": [
+        "Generation-ID (neu oder Join)",
+        "No-op / busy / blockiert"
+      ],
+      "loop_notes": "Keine unbeschränkte Lock-Warteschleife. Timeout meldet busy/blocked; UI darf begrenzt Status lesen.",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-014",
+        "TASK-015",
+        "TASK-017",
+        "TASK-019"
+      ],
+      "test_ids": [
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-006",
+        "TEST-007"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Refresh-Anforderung",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "decision",
+          "label": "Admin, CSRF, gültige Eingabe?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "end",
+          "label": "403 / ungültig",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "decision",
+          "label": "Gemeinsame Koordination sicher?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "end",
+          "label": "Refresh blockiert",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "action",
+          "label": "Kurze exklusive Sperre; Zustand erneut lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "decision",
+          "label": "Aktiver, nicht abgelaufener Lauf?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "action",
+          "label": "Bestehende Generation zurückgeben; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "end",
+          "label": "JOIN",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "decision",
+          "label": "Alter Lauf / Arbeit nicht sicher beendet?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "action",
+          "label": "Lock lösen; Recovery erforderlich",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "end",
+          "label": "BUSY / blockiert (FLOW-008)",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-013",
+          "kind": "decision",
+          "label": "Auto und Cache frisch?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-014",
+          "kind": "action",
+          "label": "Lock lösen; keine Arbeit",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-015",
+          "kind": "end",
+          "label": "NOOP",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-016",
+          "kind": "action",
+          "label": "Neue Generation, Modulzustände, Lease und Backend festlegen; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-017",
+          "kind": "end",
+          "label": "START",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": "Nein"
+        },
+        {
+          "from": "N-002",
+          "to": "N-004",
+          "label": "Ja"
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": "Nein"
+        },
+        {
+          "from": "N-004",
+          "to": "N-006",
+          "label": "Ja"
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": "Ja"
+        },
+        {
+          "from": "N-008",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-010",
+          "label": "Nein"
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": "Ja"
+        },
+        {
+          "from": "N-011",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-010",
+          "to": "N-013",
+          "label": "Nein"
+        },
+        {
+          "from": "N-013",
+          "to": "N-014",
+          "label": "Ja"
+        },
+        {
+          "from": "N-014",
+          "to": "N-015",
+          "label": ""
+        },
+        {
+          "from": "N-013",
+          "to": "N-016",
+          "label": "Nein"
+        },
+        {
+          "from": "N-016",
+          "to": "N-017",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-003",
+      "title": "Physische Dateisystemmetriken",
+      "description": "Erfasst zusammengehörige Storage-Werte außerhalb der globalen Sperre nach atomarem Modulclaim. Die zwei PHP-Standardfunktionen sind die einzige ausdrücklich zugelassene Ausnahme für die Datenerfassung. Veröffentlichung erfolgt nach FLOW-006.",
+      "preconditions": [
+        "Autorisierter Request, aktuelle Generation, reservierter Storage-Claim."
+      ],
+      "inputs": [
+        "Serverseitiger Datenpfad und Storage-Typ"
+      ],
+      "outputs": [
+        "StorageResult: total/free/used und Prozent oder Fehler"
+      ],
+      "loop_notes": "Keine Schleife und kein rekursiver Scan.",
+      "requirement_ids": [
+        "REQ-002",
+        "REQ-010",
+        "REQ-011",
+        "REQ-016",
+        "REQ-017"
+      ],
+      "task_ids": [
+        "TASK-010",
+        "TASK-015",
+        "TASK-019"
+      ],
+      "test_ids": [
+        "TEST-001",
+        "TEST-005",
+        "TEST-008",
+        "TEST-015"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Storage-Claim erhalten",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "action",
+          "label": "Nextcloud-Konfiguration lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "decision",
+          "label": "Unterstütztes Dateisystem?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "action",
+          "label": "Unsupported / Fehlerresultat",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "action",
+          "label": "Kapazität und freien Speicher abfragen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "decision",
+          "label": "Numerisch, plausibel, kein Fehler?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "action",
+          "label": "Messfehler setzen; kein Ersatzpfad",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "action",
+          "label": "used = total - free; Prozent falls total > 0",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "subprocess",
+          "label": "Validiertes Resultat veröffentlichen",
+          "subprocess_id": "FLOW-006"
+        },
+        {
+          "id": "N-010",
+          "kind": "end",
+          "label": "Modulstatus",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-004",
+          "label": "Nein"
+        },
+        {
+          "from": "N-004",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-005",
+          "label": "Ja"
+        },
+        {
+          "from": "N-005",
+          "to": "N-006",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": "Nein"
+        },
+        {
+          "from": "N-007",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-008",
+          "label": "Ja"
+        },
+        {
+          "from": "N-008",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-004",
+      "title": "Benutzerinventar und Count",
+      "description": "Paginierter, geprüfter Nextcloud-Adapter (BLOCK-003). Count darf unabhängig erscheinen, ist aber nur bei nachgewiesener Abdeckung vollständig. Inventar wird serverseitig generationbezogen bereitgestellt. Änderungen während der Erfassung werden beim Abschluss abgeglichen; kein transaktionaler Snapshot versprochen. Die Schleife beschreibt einen begrenzten Teilaufruf; bei Requestbudget-Ende und gültigem Gesamtbudget wird ein running-Zwischenstand publiziert.",
+      "preconditions": [
+        "Nachweis TASK-002 bestanden; autorisierter Claim; begrenzte Seitengröße."
+      ],
+      "inputs": [
+        "Backend-Liste, Cursor, UID-Menge"
+      ],
+      "outputs": [
+        "Vollständiges oder partielles Inventar, Count und Abdeckungsstatus"
+      ],
+      "loop_notes": "Seiten bis Endmarker aller Backends, Fehler, Gesamtbudget oder fehlendem Cursorfortschritt. Bei Ende des einzelnen Requestbudgets und weiter gültigem Durchlauf: Cursor und Blöcke als running speichern; nächste autorisierte UI-Anfrage setzt Seitenlauf fort. Keine Hintergrundjobs; bei abgebrochener Generation Neustart statt Fortsetzung.",
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-012",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "task_ids": [
+        "TASK-002",
+        "TASK-011",
+        "TASK-018",
+        "TASK-019"
+      ],
+      "test_ids": [
+        "TEST-010",
+        "TEST-015",
+        "TEST-019"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Inventar / Count angefordert",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "action",
+          "label": "Backend-Abdeckung / gespeicherten Cursor laden oder initialisieren",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "action",
+          "label": "Nächste begrenzte Seite lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "decision",
+          "label": "Seite gültig und Fortschritt?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "action",
+          "label": "Unvollständig / Fehler markieren",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "action",
+          "label": "UIDs deduplizieren und Inventarblock speichern",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "decision",
+          "label": "Alle Backends vollständig?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "decision",
+          "label": "Weitere Seite im Requestbudget?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "action",
+          "label": "Count = eindeutige UID-Anzahl; vollständig markieren",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "subprocess",
+          "label": "Resultat / Inventar publizieren",
+          "subprocess_id": "FLOW-006"
+        },
+        {
+          "id": "N-011",
+          "kind": "end",
+          "label": "Inventarstatus",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "decision",
+          "label": "Gesamtbudget und Generation gültig?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-013",
+          "kind": "action",
+          "label": "Cursor und Blöcke als running sichern",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-004",
+          "label": ""
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": "Nein"
+        },
+        {
+          "from": "N-005",
+          "to": "N-010",
+          "label": ""
+        },
+        {
+          "from": "N-004",
+          "to": "N-006",
+          "label": "Ja"
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-009",
+          "label": "Ja"
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": "Nein"
+        },
+        {
+          "from": "N-008",
+          "to": "N-003",
+          "label": "Ja"
+        },
+        {
+          "from": "N-008",
+          "to": "N-012",
+          "label": "Nein"
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": ""
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": ""
+        },
+        {
+          "from": "N-012",
+          "to": "N-013",
+          "label": "Ja"
+        },
+        {
+          "from": "N-012",
+          "to": "N-005",
+          "label": "Nein"
+        },
+        {
+          "from": "N-013",
+          "to": "N-010",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-005",
+      "title": "Quota-Stapel und Einzelstatus",
+      "description": "Pro aktiver Generation höchstens ein aktiver Quota-Stapel nach vorgeschlagenem Profil. Inventar wird durch FLOW-004 bereitgestellt; keine vom Client frei gewählte UID. Nach geprüftem Leseweg wird jeder Benutzer unabhängig verarbeitet, danach Block über FLOW-006 veröffentlicht. Strikte Abschlussprüfung in FLOW-007. Ein Konto ohne Home-Mount gilt bei N-006 als ermittelt (Status „nicht initialisiert“, DEC-031) und wird ohne Verbrauchswert normalisiert.",
+      "preconditions": [
+        "BLOCK-001/003 aufgelöst; Inventar vorhanden; autorisierte aktuelle Generation."
+      ],
+      "inputs": [
+        "Serverseitig zugeteilter UID-Stapel",
+        "Bewiesener Quota-Adapter"
+      ],
+      "outputs": [
+        "QuotaRow-Block und Fortschritt",
+        "Fehler-/Stale-Status pro UID"
+      ],
+      "loop_notes": "Pro Claim endliche Anzahl UIDs (Vorschlag 50); bei Budgetende offener Rest als nicht fertig behandeln, nicht erneut doppelt claimen. Neue Stapel nur bei offener UI und gültiger Generation; kein Cron.",
+      "requirement_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-016",
+        "REQ-019"
+      ],
+      "task_ids": [
+        "TASK-003",
+        "TASK-012",
+        "TASK-015",
+        "TASK-016",
+        "TASK-018"
+      ],
+      "test_ids": [
+        "TEST-001",
+        "TEST-004",
+        "TEST-005",
+        "TEST-009",
+        "TEST-010",
+        "TEST-014",
+        "TEST-019"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Quota-Batch-Request",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "decision",
+          "label": "Aktuell, aktiv, freie UID-Arbeit und Inventar?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "end",
+          "label": "Busy / fertig / nicht zulässig",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "action",
+          "label": "Stapel atomar beanspruchen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "action",
+          "label": "Nächste UID nebenwirkungsfrei lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "decision",
+          "label": "Alle benötigten Werte ermittelbar?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "action",
+          "label": "Fehler markieren; alten Wert stale behalten",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "action",
+          "label": "Finite / unlimited normalisieren; Rest berechnen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "decision",
+          "label": "Weitere UID innerhalb Budget?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "decision",
+          "label": "Stapel vollständig verarbeitet?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "action",
+          "label": "Nicht abgearbeitete UID als offen / Fehler kennzeichnen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "subprocess",
+          "label": "Fertigen Block sicher veröffentlichen",
+          "subprocess_id": "FLOW-006"
+        },
+        {
+          "id": "N-013",
+          "kind": "end",
+          "label": "Batchstatus und Fortschritt",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": "Nein"
+        },
+        {
+          "from": "N-002",
+          "to": "N-004",
+          "label": "Ja"
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-005",
+          "to": "N-006",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": "Nein"
+        },
+        {
+          "from": "N-006",
+          "to": "N-008",
+          "label": "Ja"
+        },
+        {
+          "from": "N-007",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-008",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-009",
+          "to": "N-005",
+          "label": "Ja"
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": "Nein"
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": "Nein"
+        },
+        {
+          "from": "N-011",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-010",
+          "to": "N-012",
+          "label": "Ja"
+        },
+        {
+          "from": "N-012",
+          "to": "N-013",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-006",
+      "title": "Sicherer Commit und Fencing",
+      "description": "Gemeinsamer Commit für Module und Stapel. Zuerst Datenvalidierung und unveränderlicher Block, danach kurzer atomarer Manifest-/Claim-Abgleich. Ein fehlgeschlagener Schreibvorgang darf keinen terminalen Erfolg hinterlassen. Fencing ersetzt keine sichere Drain-Zeit. Idempotenz wird vor Prüfung des noch offenen Claims ausgewertet, aber erst nach Generation-/Rechteprüfung. Bei fremdem Claim oder Revisionkonflikt kein Überschreiben des Manifestes.",
+      "preconditions": [
+        "Aktueller autorisierter Request oder bereits begonnene Arbeit; bewiesene Koordination."
+      ],
+      "inputs": [
+        "Generation, Claim-Token, typisiertes Ergebnis, Manifestrevision"
+      ],
+      "outputs": [
+        "Veröffentlicht / idempotent / verworfen / Fehler"
+      ],
+      "loop_notes": "Keine unbeschränkten Retries; bei Revisionkonflikt nur nach sicherem erneuten Lesen begrenzt erneut versuchen, sonst Fehler. Sperre in jedem Pfad lösen. Bei ungültigem Claim keine Änderung des aktiven Zustands; nur gültiger Claim mit Schreibfehler darf Fehlerstatus setzen.",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-016",
+        "TASK-017",
+        "TASK-018"
+      ],
+      "test_ids": [
+        "TEST-004",
+        "TEST-005",
+        "TEST-006",
+        "TEST-007",
+        "TEST-013"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Ergebnis übernehmen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "decision",
+          "label": "Schema und Ergebnis gültig?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "action",
+          "label": "Gültiges Fehlerresultat vorbereiten",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "action",
+          "label": "Unveränderlichen Ergebnisblock vorbereiten",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "action",
+          "label": "Kurze Sperre; aktuellen Zustand lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "decision",
+          "label": "Generation aktuell und Rechte gültig?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "action",
+          "label": "Alten Commit verwerfen; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "end",
+          "label": "STALE / abgewiesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "decision",
+          "label": "Claim bereits veröffentlicht?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "action",
+          "label": "Vorhandenen Status zurückgeben; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "end",
+          "label": "Idempotent",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "decision",
+          "label": "Claim/Revision gültig und Block lesbar?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-013",
+          "kind": "action",
+          "label": "Commit ablehnen / Fehlerstatus; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-014",
+          "kind": "end",
+          "label": "Commitfehler",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-015",
+          "kind": "action",
+          "label": "Referenz, Fortschritt, Claimstatus atomar publizieren; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-016",
+          "kind": "end",
+          "label": "Resultat sichtbar",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": "Nein"
+        },
+        {
+          "from": "N-002",
+          "to": "N-004",
+          "label": "Ja"
+        },
+        {
+          "from": "N-003",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-005",
+          "to": "N-006",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": "Nein"
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-009",
+          "label": "Ja"
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": "Ja"
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": ""
+        },
+        {
+          "from": "N-009",
+          "to": "N-012",
+          "label": "Nein"
+        },
+        {
+          "from": "N-012",
+          "to": "N-013",
+          "label": "Nein"
+        },
+        {
+          "from": "N-013",
+          "to": "N-014",
+          "label": ""
+        },
+        {
+          "from": "N-012",
+          "to": "N-015",
+          "label": "Ja"
+        },
+        {
+          "from": "N-015",
+          "to": "N-016",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-007",
+      "title": "Abschlussprüfung und gemeinsamer Zeitstempel",
+      "description": "Serverseitiger Abschluss unter kurzer Koordinationssperre. Nur erfolgreiche, vollständige Generation mit konsistentem lesbarem Manifest und UID-Abdeckung setzt lastSuccessfulRefresh. Fehler und permanente unbekannte Werte verhindern Erfolg; der Status „nicht initialisiert“ (DEC-031) gilt als erfasst. Alte UID-Zeilen nur bei vollständiger Enumeration entfernen.",
+      "preconditions": [
+        "Aktuelle Generation und Zugriff auf Kontrollzustand."
+      ],
+      "inputs": [
+        "Modul-/Claimzustände, Inventarabdeckung, Cache-Blockreferenzen"
+      ],
+      "outputs": [
+        "running, succeeded, partial/failed oder stale"
+      ],
+      "loop_notes": "Kein eigenständiger Retry-Loop; laufender Zustand wird von späteren autorisierten UI-Anfragen erneut geprüft.",
+      "requirement_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-007",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-014",
+        "TASK-016",
+        "TASK-018",
+        "TASK-019"
+      ],
+      "test_ids": [
+        "TEST-001",
+        "TEST-005",
+        "TEST-009",
+        "TEST-010",
+        "TEST-013",
+        "TEST-016",
+        "TEST-019"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Abschluss prüfen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "action",
+          "label": "Sperre nehmen; Zustand erneut lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "decision",
+          "label": "Aktuelle Generation?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "action",
+          "label": "Keine Änderung; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "end",
+          "label": "STALE",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "decision",
+          "label": "Alle Module und Claims terminal?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "action",
+          "label": "Lock lösen; laufenden Status melden",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "end",
+          "label": "RUNNING",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "decision",
+          "label": "Alle Werte, UID-Abdeckung, Blöcke vollständig und erfolgreich?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "action",
+          "label": "Teilerfolge/alte Werte behalten; Timestamp unverändert",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "action",
+          "label": "Terminalen Teilfehler / Fehler publizieren; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "end",
+          "label": "PARTIAL / FAILED",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-013",
+          "kind": "action",
+          "label": "Vollständiges Manifest ohne entfernte UID + Erfolgszeit atomar publizieren",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-014",
+          "kind": "action",
+          "label": "Lock lösen; alte nicht referenzierte Blöcke später bereinigen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-015",
+          "kind": "end",
+          "label": "SUCCEEDED",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-004",
+          "label": "Nein"
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-006",
+          "label": "Ja"
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": "Nein"
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-009",
+          "label": "Ja"
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": "Nein"
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": ""
+        },
+        {
+          "from": "N-011",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-009",
+          "to": "N-013",
+          "label": "Ja"
+        },
+        {
+          "from": "N-013",
+          "to": "N-014",
+          "label": ""
+        },
+        {
+          "from": "N-014",
+          "to": "N-015",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-008",
+      "title": "Abbruch, Lease-Ablauf und sicherer Neustart",
+      "description": "Reaktive Prüfung beim nächsten autorisierten Aufruf, nicht durch Hintergrundjob. Die alte Generation wird nach Aktivitätsablauf beendet, aber neue Arbeit erst nach nachgewiesenem Drain erlaubt. Ein späterer Start verarbeitet alle Module neu.",
+      "preconditions": [
+        "Kontrollzustand erreichbar; autorisierte Status-/Startanfrage."
+      ],
+      "inputs": [
+        "Aktivitätsfrist, Claim-Deadlines, Drain-Nachweis"
+      ],
+      "outputs": [
+        "RUNNING / ABORTED / BLOCKED / Start erlaubt"
+      ],
+      "loop_notes": "Kein Timeout-Spin: bei nicht sicher beendetem Claim blockiert zurückgeben; neuer autorisierter Request darf erneut prüfen. Kein automatischer Refresh im offenen Tab.",
+      "requirement_ids": [
+        "REQ-009",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-005",
+        "TASK-015",
+        "TASK-017",
+        "TASK-019"
+      ],
+      "test_ids": [
+        "TEST-003",
+        "TEST-004",
+        "TEST-006",
+        "TEST-007",
+        "TEST-013"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Ablauf / Wiederaufnahme prüfen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "action",
+          "label": "Kurze Sperre; Kontrollzustand lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "decision",
+          "label": "Aktivitätsfrist abgelaufen?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "action",
+          "label": "Lock lösen; laufenden Status zurückgeben",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "end",
+          "label": "RUNNING",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "action",
+          "label": "Generation terminal abbrechen; Fencing setzen; alte Werte behalten",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "decision",
+          "label": "Alte Arbeit sicher beendet / begrenzt?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "action",
+          "label": "Neustart sperren; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "end",
+          "label": "BLOCKED",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "action",
+          "label": "Claims bereinigen; neue Generation erlauben; Lock lösen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "end",
+          "label": "ABORTED / Neustart möglich",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-004",
+          "label": "Nein"
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": ""
+        },
+        {
+          "from": "N-003",
+          "to": "N-006",
+          "label": "Ja"
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": "Nein"
+        },
+        {
+          "from": "N-008",
+          "to": "N-009",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-010",
+          "label": "Ja"
+        },
+        {
+          "from": "N-010",
+          "to": "N-011",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "FLOW-009",
+      "title": "Cache lesen, Backend wählen und Frische bewerten",
+      "description": "Gültigkeit von 900 s ist keine physische Aufbewahrungsdauer. Primär nur nachweislich gemeinsames Nextcloud-Cache-Backend; AppData-Fallback ohne Backendwechsel im laufenden Durchlauf. Fehlende Sperrfähigkeit kann Lesezugriff auf alte konsistente Werte erlauben, aber keinen Start.",
+      "preconditions": [
+        "Autorisierte UI-Anfrage; Schema und Backend-Capabilities bekannt."
+      ],
+      "inputs": [
+        "Backendverfügbarkeit, Manifest und Datenblöcke, Serverzeit"
+      ],
+      "outputs": [
+        "Cache-Daten mit Frische und Fehlerstatus; Startberechtigung separat"
+      ],
+      "loop_notes": "Keine wiederholte Backend-Umschaltung. Bei aktiver Generation festes Backend; Verlust führt zu unvollständigem Zustand und sicherem späterem Neustart.",
+      "requirement_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-011",
+        "REQ-012",
+        "REQ-015",
+        "REQ-021",
+        "REQ-023"
+      ],
+      "task_ids": [
+        "TASK-004",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-020"
+      ],
+      "test_ids": [
+        "TEST-002",
+        "TEST-005",
+        "TEST-007",
+        "TEST-013",
+        "TEST-016",
+        "TEST-018"
+      ],
+      "nodes": [
+        {
+          "id": "N-001",
+          "kind": "start",
+          "label": "Cache-Status lesen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-002",
+          "kind": "decision",
+          "label": "Aktive Generation mit festem Backend?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-003",
+          "kind": "action",
+          "label": "Gebundenes Backend verwenden",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-004",
+          "kind": "decision",
+          "label": "Geeigneter gemeinsamer Cache?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-005",
+          "kind": "action",
+          "label": "Nextcloud Cache verwenden",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-006",
+          "kind": "action",
+          "label": "AppData-Fallback prüfen / auswählen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-007",
+          "kind": "decision",
+          "label": "Manifest und referenzierte Blöcke lesbar?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-008",
+          "kind": "input_output",
+          "label": "Vorhandene konsistente Teilwerte; Cache ungültig",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-009",
+          "kind": "decision",
+          "label": "Letzter vollständiger Erfolg <=900 s und kein späterer Fehler?",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-010",
+          "kind": "input_output",
+          "label": "Daten frisch anzeigen",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-011",
+          "kind": "input_output",
+          "label": "Alte Daten mit Status anzeigen; Cache ungültig",
+          "subprocess_id": null
+        },
+        {
+          "id": "N-012",
+          "kind": "end",
+          "label": "Cache-Status; sichere Startfähigkeit separat",
+          "subprocess_id": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-001",
+          "to": "N-002",
+          "label": ""
+        },
+        {
+          "from": "N-002",
+          "to": "N-003",
+          "label": "Ja"
+        },
+        {
+          "from": "N-002",
+          "to": "N-004",
+          "label": "Nein"
+        },
+        {
+          "from": "N-003",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-004",
+          "to": "N-005",
+          "label": "Ja"
+        },
+        {
+          "from": "N-004",
+          "to": "N-006",
+          "label": "Nein"
+        },
+        {
+          "from": "N-005",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-006",
+          "to": "N-007",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-008",
+          "label": "Nein"
+        },
+        {
+          "from": "N-008",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-007",
+          "to": "N-009",
+          "label": "Ja"
+        },
+        {
+          "from": "N-009",
+          "to": "N-010",
+          "label": "Ja"
+        },
+        {
+          "from": "N-009",
+          "to": "N-011",
+          "label": "Nein"
+        },
+        {
+          "from": "N-010",
+          "to": "N-012",
+          "label": ""
+        },
+        {
+          "from": "N-011",
+          "to": "N-012",
+          "label": ""
+        }
+      ]
+    }
+  ]
+}

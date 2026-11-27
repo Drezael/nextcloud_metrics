@@ -1,0 +1,453 @@
+# API-Inventar (automatisch erzeugt 2026-11-27T22:35Z)
+- v33.0.11 commit 2bccc2ef84d4ad140d50612f341c30771e9d85aa version.php: $OC_VersionString='33.0.11';
+- v34.0.6 commit d8ccb997f77acdde5603dd293225869d02d00d32 version.php: $OC_VersionString='34.0.6';
+- v35.0.3 commit 7764ef4927e5f85071e495ce7602ccd247bb6b30 version.php: $OC_VersionString='35.0.3';
+
+## PHP-Versionsgrenzen (lib/versioncheck.php)
+- PHP Mindestversion (lib/versioncheck.php)
+  v33.0.11: 9:if (PHP_VERSION_ID < 80200) { 
+  v34.0.6: 9:if (PHP_VERSION_ID < 80200) { 
+  v35.0.3: 9:if (PHP_VERSION_ID < 80300) { 
+- PHP Hoechstversion (lib/versioncheck.php)
+  v33.0.11: 17:if (PHP_VERSION_ID >= 80600) { 
+  v34.0.6: 17:if (PHP_VERSION_ID >= 80600) { 
+  v35.0.3: 17:if (PHP_VERSION_ID >= 80600) { 
+
+## IUser
+- getQuota (lib/public/IUser.php)
+  v33.0.11: 281: public function getQuota(); 
+  v34.0.6: 287: public function getQuota(); 
+  v35.0.3: 273: public function getQuota(): string; 
+- getQuotaBytes (lib/public/IUser.php)
+  v33.0.11: 290: public function getQuotaBytes(): int|float; 
+  v34.0.6: 296: public function getQuotaBytes(): int|float; 
+  v35.0.3: 282: public function getQuotaBytes(): int|float; 
+- isEnabled (lib/public/IUser.php)
+  v33.0.11: 170: public function isEnabled(); 
+  v34.0.6: 176: public function isEnabled(); 
+  v35.0.3: 169: public function isEnabled(): bool; 
+- getLastLogin (lib/public/IUser.php)
+  v33.0.11: 58: public function getLastLogin(): int; 
+  v34.0.6: 61: public function getLastLogin(): int; 
+  v35.0.3: 59: public function getLastLogin(): int; 
+- getFirstLogin (lib/public/IUser.php)
+  v33.0.11: 65: public function getFirstLogin(): int; 
+  v34.0.6: 68: public function getFirstLogin(): int; 
+  v35.0.3: 66: public function getFirstLogin(): int; 
+- getBackendClassName (lib/public/IUser.php)
+  v33.0.11: 124: public function getBackendClassName(); 
+  v34.0.6: 127: public function getBackendClassName(); 
+  v35.0.3: 121: public function getBackendClassName(): string; 
+- getHome (lib/public/IUser.php)
+  v33.0.11: 116: public function getHome(); 
+  v34.0.6: 119: public function getHome(); 
+  v35.0.3: 114: public function getHome(): string; 
+
+## IUserManager
+- callForAllUsers (lib/public/IUserManager.php)
+  v33.0.11: 189: public function callForAllUsers(\Closure $callback, $search = ''); 
+  v34.0.6: 189: public function callForAllUsers(\Closure $callback, $search = ''); 
+  v35.0.3: 190: public function callForAllUsers(\Closure $callback, $search = ''); 
+- callForSeenUsers (lib/public/IUserManager.php)
+  v33.0.11: 212: public function callForSeenUsers(\Closure $callback); 
+  v34.0.6: 212: public function callForSeenUsers(\Closure $callback); 
+  v35.0.3: 213: public function callForSeenUsers(\Closure $callback); 
+- search (lib/public/IUserManager.php)
+  v33.0.11: 113: public function search($pattern, $limit = null, $offset = null); 
+  v34.0.6: 113: public function search($pattern, $limit = null, $offset = null); 
+  v35.0.3: 114: public function search($pattern, $limit = null, $offset = null); 
+- countUsers (lib/public/IUserManager.php)
+  v33.0.11: 171: public function countUsers(bool $onlyMappedUsers = false); 
+  v34.0.6: 171: public function countUsers(bool $onlyMappedUsers = false); 
+  v35.0.3: 172: public function countUsers(bool $onlyMappedUsers = false); 
+- countUsersTotal (lib/public/IUserManager.php)
+  v33.0.11: 181: public function countUsersTotal(int $limit = 0, bool $onlyMappedUsers = false): int|false; 
+  v34.0.6: 181: public function countUsersTotal(int $limit = 0, bool $onlyMappedUsers = false): int|false; 
+  v35.0.3: 182: public function countUsersTotal(int $limit = 0, bool $onlyMappedUsers = false): int|false; 
+- getBackends (lib/public/IUserManager.php)
+  v33.0.11: 45: public function getBackends(); 
+  v34.0.6: 45: public function getBackends(); 
+  v35.0.3: 46: public function getBackends(); 
+- getDisabledUsers (lib/public/IUserManager.php)
+  v33.0.11: 131: public function getDisabledUsers(?int $limit = null, int $offset = 0, string $search = ''): array; 
+  v34.0.6: 131: public function getDisabledUsers(?int $limit = null, int $offset = 0, string $search = ''): array; 
+  v35.0.3: 132: public function getDisabledUsers(?int $limit = null, int $offset = 0, string $search = ''): array; 
+- getSeenUsers (lib/public/IUserManager.php)
+  v33.0.11: 254: public function getSeenUsers(int $offset = 0, ?int $limit = null): \Iterator; 
+  v34.0.6: 254: public function getSeenUsers(int $offset = 0, ?int $limit = null): \Iterator; 
+  v35.0.3: 255: public function getSeenUsers(int $offset = 0, ?int $limit = null): \Iterator; 
+- getExistingUser (lib/public/IUserManager.php)
+  v33.0.11: 269: public function getExistingUser(string $userId, ?string $displayName = null): IUser; 
+  v34.0.6: 269: public function getExistingUser(string $userId, ?string $displayName = null): IUser; 
+  v35.0.3: 270: public function getExistingUser(string $userId, ?string $displayName = null): IUser; 
+- get (lib/public/IUserManager.php)
+  v33.0.11: 72: public function get($uid); 
+  v34.0.6: 72: public function get($uid): ?\OCP\IUser; 
+  v35.0.3: 73: public function get($uid): ?\OCP\IUser; 
+- userExists (lib/public/IUserManager.php)
+  v33.0.11: 91: public function userExists($uid, array $excludeBackends = []); 
+  v34.0.6: 91: public function userExists(string $uid, array $excludeBackends = []): bool; 
+  v35.0.3: 92: public function userExists(string $uid, array $excludeBackends = []): bool; 
+
+## User-Backend-Faehigkeiten
+- ICountUsersBackend (lib/public/User/Backend/ICountUsersBackend.php)
+  v33.0.11: 21: public function countUsers(); 
+  v34.0.6: 21: public function countUsers(); 
+  v35.0.3: 22: public function countUsers(); 
+- ILimitAwareCountUsersBackend (lib/public/User/Backend/ILimitAwareCountUsersBackend.php)
+  v33.0.11: 22: public function countUsers(int $limit = 0): int|false; 
+  v34.0.6: 23: public function countUsers(int $limit = 0): int|false; 
+  v35.0.3: 23: public function countUsers(int $limit = 0): int|false; 
+- UserInterface::getUsers (lib/public/UserInterface.php)
+  v33.0.11: 48: public function getUsers($search = '', $limit = null, $offset = null); 
+  v34.0.6: 48: public function getUsers($search = '', $limit = null, $offset = null); 
+  v35.0.3: 48: public function getUsers($search = '', $limit = null, $offset = null); 
+- IProvideEnabledStateBackend (lib/public/User/Backend/IProvideEnabledStateBackend.php)
+  v33.0.11: 39: public function getDisabledUserList(?int $limit = null, int $offset = 0, string $search = ''): array; 
+  v34.0.6: 39: public function getDisabledUserList(?int $limit = null, int $offset = 0, string $search = ''): array; 
+  v35.0.3: 39: public function getDisabledUserList(?int $limit = null, int $offset = 0, string $search = ''): array; 
+
+## Mount-Cache / Dateicache-Lesezugriff ohne Setup
+- IUserMountCache::getMountsForUser (lib/public/Files/Config/IUserMountCache.php)
+  v33.0.11: 38: public function getMountsForUser(IUser $user); 
+  v34.0.6: 38: public function getMountsForUser(IUser $user); 
+  v35.0.3: 39: public function getMountsForUser(IUser $user); 
+- IUserMountCache::getMountsInPath (lib/public/Files/Config/IUserMountCache.php)
+  v33.0.11: 138: public function getMountsInPath(IUser $user, string $path): array; 
+  v34.0.6: 138: public function getMountsInPath(IUser $user, string $path): array; 
+  v35.0.3: 139: public function getMountsInPath(IUser $user, string $path): array; 
+- ICachedMountInfo::getStorageId (lib/public/Files/Config/ICachedMountInfo.php)
+  v33.0.11: 29: public function getStorageId(): int; 
+  v34.0.6: 29: public function getStorageId(): int; 
+  v35.0.3: 30: public function getStorageId(): int; 
+- ICachedMountInfo::getRootId (lib/public/Files/Config/ICachedMountInfo.php)
+  v33.0.11: 35: public function getRootId(): int; 
+  v34.0.6: 35: public function getRootId(): int; 
+  v35.0.3: 36: public function getRootId(): int; 
+- ICachedMountInfo::getMountProvider (lib/public/Files/Config/ICachedMountInfo.php)
+  v33.0.11: 71: public function getMountProvider(): string; 
+  v34.0.6: 71: public function getMountProvider(): string; 
+  v35.0.3: 72: public function getMountProvider(): string; 
+- IFileAccess::getByPathInStorage (lib/public/Files/Cache/IFileAccess.php)
+  v33.0.11: 43: public function getByPathInStorage(string $path, int $storageId): ?ICacheEntry; 
+  v34.0.6: 43: public function getByPathInStorage(string $path, int $storageId): ?ICacheEntry; 
+  v35.0.3: 44: public function getByPathInStorage(string $path, int $storageId): ?ICacheEntry; 
+- IFileAccess::getByFileIdInStorage (lib/public/Files/Cache/IFileAccess.php)
+  v33.0.11: 32: public function getByFileIdInStorage(int $fileId, int $storageId): ?ICacheEntry; 
+  v34.0.6: 32: public function getByFileIdInStorage(int $fileId, int $storageId): ?ICacheEntry; 
+  v35.0.3: 33: public function getByFileIdInStorage(int $fileId, int $storageId): ?ICacheEntry; 
+- IFileAccess::getByFileId (lib/public/Files/Cache/IFileAccess.php)
+  v33.0.11: 55: public function getByFileId(int $fileId): ?ICacheEntry; 
+  v34.0.6: 55: public function getByFileId(int $fileId): ?ICacheEntry; 
+  v35.0.3: 56: public function getByFileId(int $fileId): ?ICacheEntry; 
+- IRootFolder::getUserFolder (lib/public/Files/IRootFolder.php)
+  v33.0.11: 32: public function getUserFolder($userId); 
+  v34.0.6: 32: public function getUserFolder($userId); 
+  v35.0.3: 32: public function getUserFolder($userId); 
+
+## Cache
+- ICacheFactory::isAvailable (lib/public/ICacheFactory.php)
+  v33.0.11: 23: public function isAvailable(): bool; 
+  v34.0.6: 23: public function isAvailable(): bool; 
+  v35.0.3: 24: public function isAvailable(): bool; 
+- ICacheFactory::isLocalCacheAvailable (lib/public/ICacheFactory.php)
+  v33.0.11: 31: public function isLocalCacheAvailable(): bool; 
+  v34.0.6: 31: public function isLocalCacheAvailable(): bool; 
+  v35.0.3: 32: public function isLocalCacheAvailable(): bool; 
+- ICacheFactory::createDistributed (lib/public/ICacheFactory.php)
+  v33.0.11: 49: public function createDistributed(string $prefix = ''): ICache; 
+  v34.0.6: 49: public function createDistributed(string $prefix = ''): ICache; 
+  v35.0.3: 50: public function createDistributed(string $prefix = ''): ICache; 
+- ICacheFactory::createLocking (lib/public/ICacheFactory.php)
+  v33.0.11: 40: public function createLocking(string $prefix = ''): IMemcache; 
+  v34.0.6: 40: public function createLocking(string $prefix = ''): IMemcache; 
+  v35.0.3: 41: public function createLocking(string $prefix = ''): IMemcache; 
+- IMemcache::add (lib/public/IMemcache.php)
+  v33.0.11: 28: public function add($key, $value, $ttl = 0); 
+  v34.0.6: 28: public function add($key, $value, $ttl = 0); 
+  v35.0.3: 28: public function add($key, $value, $ttl = 0); 
+- IMemcache::cas (lib/public/IMemcache.php)
+  v33.0.11: 67: public function cas($key, $old, $new); 
+  v34.0.6: 67: public function cas($key, $old, $new); 
+  v35.0.3: 67: public function cas($key, $old, $new); 
+- IMemcache::cad (lib/public/IMemcache.php)
+  v33.0.11: 79: public function cad($key, $old); 
+  v34.0.6: 79: public function cad($key, $old); 
+  v35.0.3: 79: public function cad($key, $old); 
+- IMemcache::inc (lib/public/IMemcache.php)
+  v33.0.11: 41: public function inc($key, $step = 1); 
+  v34.0.6: 41: public function inc($key, $step = 1); 
+  v35.0.3: 41: public function inc($key, $step = 1); 
+- IMemcacheTTL::setTTL (lib/public/IMemcacheTTL.php)
+  v33.0.11: 23: public function setTTL(string $key, int $ttl); 
+  v34.0.6: 23: public function setTTL(string $key, int $ttl); 
+  v35.0.3: 24: public function setTTL(string $key, int $ttl); 
+
+## Locking
+- ILockingProvider::acquireLock (lib/public/Lock/ILockingProvider.php)
+  v33.0.11: 41: public function acquireLock(string $path, int $type, ?string $readablePath = null): void; 
+  v34.0.6: 41: public function acquireLock(string $path, int $type, ?string $readablePath = null): void; 
+  v35.0.3: 42: public function acquireLock(string $path, int $type, ?string $readablePath = null): void; 
+- ILockingProvider::releaseLock (lib/public/Lock/ILockingProvider.php)
+  v33.0.11: 47: public function releaseLock(string $path, int $type): void; 
+  v34.0.6: 47: public function releaseLock(string $path, int $type): void; 
+  v35.0.3: 48: public function releaseLock(string $path, int $type): void; 
+- ILockingProvider::isLocked (lib/public/Lock/ILockingProvider.php)
+  v33.0.11: 33: public function isLocked(string $path, int $type): bool; 
+  v34.0.6: 33: public function isLocked(string $path, int $type): bool; 
+  v35.0.3: 34: public function isLocked(string $path, int $type): bool; 
+- ILockingProvider::changeLock (lib/public/Lock/ILockingProvider.php)
+  v33.0.11: 56: public function changeLock(string $path, int $targetType): void; 
+  v34.0.6: 56: public function changeLock(string $path, int $targetType): void; 
+  v35.0.3: 57: public function changeLock(string $path, int $targetType): void; 
+- LockedException (lib/public/Lock/LockedException.php)
+  v33.0.11: 16:class LockedException extends \Exception { 
+  v34.0.6: 16:class LockedException extends \Exception { 
+  v35.0.3: 17:class LockedException extends \Exception { 
+- DBLockingProvider TTL (lib/private/Lock/DBLockingProvider.php)
+  v33.0.11: 26: int $ttl = 3600, 29: parent::__construct($ttl); 71: 'ttl' => $expire 
+  v34.0.6: 26: int $ttl = 3600, 29: parent::__construct($ttl); 73: 'ttl' => $expire 
+  v35.0.3: 27: int $ttl = 3600, 30: parent::__construct($ttl); 74: 'ttl' => $expire 
+- Auswahl Locking-Provider (Server.php) (lib/private/Server.php)
+  v33.0.11: 73:use OC\Lock\DBLockingProvider; 74:use OC\Lock\MemcacheLockingProvider; 75:use OC\Lock\NoopLockingProvider; 
+  v34.0.6: 89:use OC\Lock\DBLockingProvider; 90:use OC\Lock\MemcacheLockingProvider; 91:use OC\Lock\NoopLockingProvider; 
+  v35.0.3: 87:use OC\Lock\DBLockingProvider; 88:use OC\Lock\MemcacheLockingProvider; 89:use OC\Lock\NoopLockingProvider; 
+
+## AppData / AppConfig
+- IAppData::getFolder (lib/public/Files/IAppData.php)
+  v33.0.11: <nicht vorhanden>
+  v34.0.6: <nicht vorhanden>
+  v35.0.3: <nicht vorhanden>
+- IAppData::newFolder (lib/public/Files/IAppData.php)
+  v33.0.11: <nicht vorhanden>
+  v34.0.6: <nicht vorhanden>
+  v35.0.3: <nicht vorhanden>
+- ISimpleFile::putContent (lib/public/Files/SimpleFS/ISimpleFile.php)
+  v33.0.11: 73: public function putContent($data): void; 
+  v34.0.6: 73: public function putContent($data): void; 
+  v35.0.3: 74: public function putContent($data): void; 
+- ISimpleFile::getContent (lib/public/Files/SimpleFS/ISimpleFile.php)
+  v33.0.11: 61: public function getContent(): string; 
+  v34.0.6: 61: public function getContent(): string; 
+  v35.0.3: 62: public function getContent(): string; 
+- ISimpleFile::getETag (lib/public/Files/SimpleFS/ISimpleFile.php)
+  v33.0.11: 43: public function getETag(): string; 
+  v34.0.6: 43: public function getETag(): string; 
+  v35.0.3: 44: public function getETag(): string; 
+- ISimpleFile::move (lib/public/Files/SimpleFS/ISimpleFile.php)
+  v33.0.11: <nicht vorhanden>
+  v34.0.6: <nicht vorhanden>
+  v35.0.3: <nicht vorhanden>
+- IAppConfig::clearCache (lib/public/IAppConfig.php)
+  v33.0.11: 532: public function clearCache(bool $reload = false): void; 
+  v34.0.6: 532: public function clearCache(bool $reload = false): void; 
+  v35.0.3: 533: public function clearCache(bool $reload = false): void; 
+- IAppConfig::setValueString (lib/public/IAppConfig.php)
+  v33.0.11: 305: public function setValueString(string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool; 
+  v34.0.6: 305: public function setValueString(string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool; 
+  v35.0.3: 306: public function setValueString(string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool; 
+- IAppConfig::getValueString (lib/public/IAppConfig.php)
+  v33.0.11: 180: public function getValueString(string $app, string $key, string $default = '', bool $lazy = false): string; 
+  v34.0.6: 180: public function getValueString(string $app, string $key, string $default = '', bool $lazy = false): string; 
+  v35.0.3: 181: public function getValueString(string $app, string $key, string $default = '', bool $lazy = false): string; 
+
+## Middleware / Controller-Attribute
+- NoAdminRequired-Attribut (lib/public/AppFramework/Http/Attribute/NoAdminRequired.php)
+  v33.0.11: 20:class NoAdminRequired { 
+  v34.0.6: 20:class NoAdminRequired { 
+  v35.0.3: 20:class NoAdminRequired { 
+- AuthorizedAdminSetting-Attribut (lib/public/AppFramework/Http/Attribute/AuthorizedAdminSetting.php)
+  v33.0.11: 22:class AuthorizedAdminSetting { 
+  v34.0.6: 22:class AuthorizedAdminSetting { 
+  v35.0.3: 22:class AuthorizedAdminSetting { 
+- UseSession-Attribut (lib/public/AppFramework/Http/Attribute/UseSession.php)
+  v33.0.11: 20:class UseSession { 
+  v34.0.6: 20:class UseSession { 
+  v35.0.3: 20:class UseSession { 
+- SecurityMiddleware isAdminUser (lib/private/AppFramework/Middleware/Security/SecurityMiddleware.php)
+  v33.0.11: 15:use OC\AppFramework\Middleware\Security\Exceptions\NotAdminException; 59: private ?bool $isAdminUser = null; 80: private function isAdminUser(): bool { 
+  v34.0.6: 16:use OC\AppFramework\Middleware\Security\Exceptions\NotAdminException; 61: private ?bool $isAdminUser = null; 82: private function isAdminUser(): bool { 
+  v35.0.3: 16:use OC\AppFramework\Middleware\Security\Exceptions\NotAdminException; 62: private ?bool $isAdminUser = null; 83: private function isAdminUser(): bool { 
+- SessionMiddleware close (lib/private/AppFramework/Middleware/SessionMiddleware.php)
+  v33.0.11: 13:use OCP\AppFramework\Http\Attribute\UseSession; 36: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 48: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 
+  v34.0.6: 13:use OCP\AppFramework\Http\Attribute\UseSession; 31: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 44: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 
+  v35.0.3: 14:use OCP\AppFramework\Http\Attribute\UseSession; 28: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 35: if ($this->reflector->hasAnnotationOrAttribute('UseSession', UseSession::class)) { 
+
+## Wie Nextcloud selbst den Quota-Verbrauch liest (provisioning_api fillStorageInfo)
+### v33.0.11 (/home/gerald/ncm-lab/src/server-v33.0.11/apps/provisioning_api/lib/Controller/AUserDataOCSController.php:346)
+```php
+	protected function fillStorageInfo(IUser $user): array {
+		$includeExternal = $this->config->getSystemValueBool('quota_include_external_storage');
+		$userId = $user->getUID();
+
+		$quota = $user->getQuota();
+		if ($quota === 'none') {
+			$quota = FileInfo::SPACE_UNLIMITED;
+		} else {
+			$quota = Util::computerFileSize($quota);
+			if ($quota === false) {
+				$quota = FileInfo::SPACE_UNLIMITED;
+			}
+		}
+
+		try {
+			if ($includeExternal) {
+				\OC_Util::tearDownFS();
+				\OC_Util::setupFS($user->getUID());
+				$storage = \OC_Helper::getStorageInfo('/', null, true, false);
+				$data = [
+					'free' => $storage['free'],
+					'used' => $storage['used'],
+					'total' => $storage['total'],
+					'relative' => $storage['relative'],
+					self::USER_FIELD_QUOTA => $storage['quota'],
+				];
+			} else {
+				$userFileInfo = $this->rootFolder->getUserFolder($userId)->getStorage()->getCache()->get('');
+				$used = $userFileInfo->getSize();
+
+				if ($quota > 0) {
+					// prevent division by zero or error codes (negative values)
+					$relative = round(($used / $quota) * 10000) / 100;
+					$free = $quota - $used;
+					$total = $quota;
+				} else {
+					$relative = 0;
+					$free = FileInfo::SPACE_UNLIMITED;
+					$total = FileInfo::SPACE_UNLIMITED;
+				}
+
+				$data = [
+					'free' => $free,
+					'used' => $used,
+					'total' => $total,
+					'relative' => $relative,
+					self::USER_FIELD_QUOTA => $quota,
+				];
+			}
+		} catch (NotFoundException $ex) {
+			$data = [
+				self::USER_FIELD_QUOTA => $quota >= 0 ? $quota : 'none',
+				'used' => 0
+			];
+		} catch (\Exception $e) {
+			Server::get(\Psr\Log\LoggerInterface::class)->error(
+```
+### v34.0.6 (/home/gerald/ncm-lab/src/server-v34.0.6/apps/provisioning_api/lib/Controller/AUserDataOCSController.php:346)
+```php
+	protected function fillStorageInfo(IUser $user): array {
+		$includeExternal = $this->config->getSystemValueBool('quota_include_external_storage');
+		$userId = $user->getUID();
+
+		$quota = $user->getQuota();
+		if ($quota === 'none') {
+			$quota = FileInfo::SPACE_UNLIMITED;
+		} else {
+			$quota = Util::computerFileSize($quota);
+			if ($quota === false) {
+				$quota = FileInfo::SPACE_UNLIMITED;
+			}
+		}
+
+		try {
+			if ($includeExternal) {
+				\OC_Util::tearDownFS();
+				\OC_Util::setupFS($user->getUID());
+				$storage = \OC_Helper::getStorageInfo('/', null, true, false);
+				$data = [
+					'free' => $storage['free'],
+					'used' => $storage['used'],
+					'total' => $storage['total'],
+					'relative' => $storage['relative'],
+					self::USER_FIELD_QUOTA => $storage['quota'],
+				];
+			} else {
+				$userFileInfo = $this->rootFolder->getUserFolder($userId)->getStorage()->getCache()->get('');
+				$used = $userFileInfo->getSize();
+
+				if ($quota > 0) {
+					// prevent division by zero or error codes (negative values)
+					$relative = round(($used / $quota) * 10000) / 100;
+					$free = $quota - $used;
+					$total = $quota;
+				} else {
+					$relative = 0;
+					$free = FileInfo::SPACE_UNLIMITED;
+					$total = FileInfo::SPACE_UNLIMITED;
+				}
+
+				$data = [
+					'free' => $free,
+					'used' => $used,
+					'total' => $total,
+					'relative' => $relative,
+					self::USER_FIELD_QUOTA => $quota,
+				];
+			}
+		} catch (NotFoundException $ex) {
+			$data = [
+				self::USER_FIELD_QUOTA => $quota >= 0 ? $quota : 'none',
+				'used' => 0
+			];
+		} catch (\Exception $e) {
+			Server::get(\Psr\Log\LoggerInterface::class)->error(
+```
+### v35.0.3 (/home/gerald/ncm-lab/src/server-v35.0.3/apps/provisioning_api/lib/Controller/AUserDataOCSController.php:347)
+```php
+	protected function fillStorageInfo(IUser $user): array {
+		$includeExternal = $this->config->getSystemValueBool('quota_include_external_storage');
+		$userId = $user->getUID();
+
+		$quota = $user->getQuota();
+		if ($quota === 'none') {
+			$quota = FileInfo::SPACE_UNLIMITED;
+		} else {
+			$quota = Util::computerFileSize($quota);
+			if ($quota === false) {
+				$quota = FileInfo::SPACE_UNLIMITED;
+			}
+		}
+
+		try {
+			if ($includeExternal) {
+				\OC_Util::tearDownFS();
+				\OC_Util::setupFS($user->getUID());
+				$storage = \OC_Helper::getStorageInfo('/', null, true, false);
+				$data = [
+					'free' => $storage['free'],
+					'used' => $storage['used'],
+					'total' => $storage['total'],
+					'relative' => $storage['relative'],
+					self::USER_FIELD_QUOTA => $storage['quota'],
+				];
+			} else {
+				$userFileInfo = $this->rootFolder->getUserFolder($userId)->getStorage()->getCache()->get('');
+				$used = $userFileInfo->getSize();
+
+				if ($quota > 0) {
+					// prevent division by zero or error codes (negative values)
+					$relative = round(($used / $quota) * 10000) / 100;
+					$free = $quota - $used;
+					$total = $quota;
+				} else {
+					$relative = 0;
+					$free = FileInfo::SPACE_UNLIMITED;
+					$total = FileInfo::SPACE_UNLIMITED;
+				}
+
+				$data = [
+					'free' => $free,
+					'used' => $used,
+					'total' => $total,
+					'relative' => $relative,
+					self::USER_FIELD_QUOTA => $quota,
+				];
+			}
+		} catch (NotFoundException $ex) {
+			$data = [
+				self::USER_FIELD_QUOTA => $quota >= 0 ? $quota : 'none',
+				'used' => 0
+			];
+		} catch (\Exception $e) {
+			Server::get(\Psr\Log\LoggerInterface::class)->error(
+```

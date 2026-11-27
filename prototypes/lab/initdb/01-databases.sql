@@ -1,0 +1,8 @@
+-- Je gepflegter Hauptversion eine eigene Datenbank (isoliert).
+CREATE DATABASE IF NOT EXISTS nc33 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS nc34 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS nc35 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+GRANT ALL PRIVILEGES ON nc33.* TO 'nc'@'%';
+GRANT ALL PRIVILEGES ON nc34.* TO 'nc'@'%';
+GRANT ALL PRIVILEGES ON nc35.* TO 'nc'@'%';
+FLUSH PRIVILEGES;

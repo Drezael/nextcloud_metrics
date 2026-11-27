@@ -1,0 +1,34 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Abschluss prüfen"];
+  N_002 [shape=box, label="Sperre nehmen; Zustand erneut lesen"];
+  N_003 [shape=diamond, label="Aktuelle Generation?"];
+  N_004 [shape=box, label="Keine Änderung; Lock lösen"];
+  N_005 [shape=oval, label="STALE"];
+  N_006 [shape=diamond, label="Alle Module und Claims terminal?"];
+  N_007 [shape=box, label="Lock lösen; laufenden Status melden"];
+  N_008 [shape=oval, label="RUNNING"];
+  N_009 [shape=diamond, label="Alle Werte, UID-Abdeckung, Blöcke vollständig und erfolgreich?"];
+  N_010 [shape=box, label="Teilerfolge/alte Werte behalten; Timestamp unverändert"];
+  N_011 [shape=box, label="Terminalen Teilfehler / Fehler publizieren; Lock lösen"];
+  N_012 [shape=oval, label="PARTIAL / FAILED"];
+  N_013 [shape=box, label="Vollständiges Manifest ohne entfernte UID + Erfolgszeit atomar publizieren"];
+  N_014 [shape=box, label="Lock lösen; alte nicht referenzierte Blöcke später bereinigen"];
+  N_015 [shape=oval, label="SUCCEEDED"];
+  N_001 -> N_002;
+  N_002 -> N_003;
+  N_003 -> N_004 [label="Nein"];
+  N_004 -> N_005;
+  N_003 -> N_006 [label="Ja"];
+  N_006 -> N_007 [label="Nein"];
+  N_007 -> N_008;
+  N_006 -> N_009 [label="Ja"];
+  N_009 -> N_010 [label="Nein"];
+  N_010 -> N_011;
+  N_011 -> N_012;
+  N_009 -> N_013 [label="Ja"];
+  N_013 -> N_014;
+  N_014 -> N_015;
+}

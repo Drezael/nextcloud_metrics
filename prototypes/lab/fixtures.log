@@ -1,0 +1,17 @@
+﻿== LDAP-Fixture (einmalig, gemeinsam fuer alle Instanzen)
+LDAP-Personen: 26
+
+== ncmlab-nc33a-1
+ init:l-active1=207 up:l-active1=201 init:l-active2=207 init:l-disabled-init=207 init:q-default=207 up:q-default=201 init:q-finite=207 up:q-finite=201 init:q-zero=207 init:q-over=207 up:q-over=201 init:q-unlimited=207 up:q-unlimited=201
+-- LDAP-Backend konfigurieren
+The configuration is valid and the connection could be established!
+
+== ncmlab-nc34a-1
+ init:l-active1=207 up:l-active1=201 init:l-active2=207 init:l-disabled-init=207 init:q-default=207 up:q-default=201 init:q-finite=207 up:q-finite=201 init:q-zero=207 init:q-over=207 up:q-over=201 init:q-unlimited=207 up:q-unlimited=201
+-- LDAP-Backend konfigurieren
+The configuration is valid and the connection could be established!
+
+== ncmlab-nc35a-1
+ init:l-active1=207 up:l-active1=201 init:l-active2=207 init:l-disabled-init=207 init:q-default=207 up:q-default=201 init:q-finite=207 up:q-finite=201 init:q-zero=207 init:q-over=207 up:q-over=201 init:q-unlimited=207 up:q-unlimited=201
+-- LDAP-Backend konfigurieren
+The configuration is valid and the connection could be established!

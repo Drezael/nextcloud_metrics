@@ -1,0 +1,30 @@
+flowchart TD
+    N_001(["Abschluss prüfen"])
+    N_002["Sperre nehmen; Zustand erneut lesen"]
+    N_003{"Aktuelle Generation?"}
+    N_004["Keine Änderung; Lock lösen"]
+    N_005(["STALE"])
+    N_006{"Alle Module und Claims terminal?"}
+    N_007["Lock lösen; laufenden Status melden"]
+    N_008(["RUNNING"])
+    N_009{"Alle Werte, UID-Abdeckung, Blöcke vollständig und erfolgreich?"}
+    N_010["Teilerfolge/alte Werte behalten; Timestamp unverändert"]
+    N_011["Terminalen Teilfehler / Fehler publizieren; Lock lösen"]
+    N_012(["PARTIAL / FAILED"])
+    N_013["Vollständiges Manifest ohne entfernte UID + Erfolgszeit atomar publizieren"]
+    N_014["Lock lösen; alte nicht referenzierte Blöcke später bereinigen"]
+    N_015(["SUCCEEDED"])
+    N_001 --> N_002
+    N_002 --> N_003
+    N_003 -->|"Nein"| N_004
+    N_004 --> N_005
+    N_003 -->|"Ja"| N_006
+    N_006 -->|"Nein"| N_007
+    N_007 --> N_008
+    N_006 -->|"Ja"| N_009
+    N_009 -->|"Nein"| N_010
+    N_010 --> N_011
+    N_011 --> N_012
+    N_009 -->|"Ja"| N_013
+    N_013 --> N_014
+    N_014 --> N_015

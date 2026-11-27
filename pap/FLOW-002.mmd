@@ -1,0 +1,34 @@
+flowchart TD
+    N_001(["Refresh-Anforderung"])
+    N_002{"Admin, CSRF, gültige Eingabe?"}
+    N_003(["403 / ungültig"])
+    N_004{"Gemeinsame Koordination sicher?"}
+    N_005(["Refresh blockiert"])
+    N_006["Kurze exklusive Sperre; Zustand erneut lesen"]
+    N_007{"Aktiver, nicht abgelaufener Lauf?"}
+    N_008["Bestehende Generation zurückgeben; Lock lösen"]
+    N_009(["JOIN"])
+    N_010{"Alter Lauf / Arbeit nicht sicher beendet?"}
+    N_011["Lock lösen; Recovery erforderlich"]
+    N_012(["BUSY / blockiert #40;FLOW-008#41;"])
+    N_013{"Auto und Cache frisch?"}
+    N_014["Lock lösen; keine Arbeit"]
+    N_015(["NOOP"])
+    N_016["Neue Generation, Modulzustände, Lease und Backend festlegen; Lock lösen"]
+    N_017(["START"])
+    N_001 --> N_002
+    N_002 -->|"Nein"| N_003
+    N_002 -->|"Ja"| N_004
+    N_004 -->|"Nein"| N_005
+    N_004 -->|"Ja"| N_006
+    N_006 --> N_007
+    N_007 -->|"Ja"| N_008
+    N_008 --> N_009
+    N_007 -->|"Nein"| N_010
+    N_010 -->|"Ja"| N_011
+    N_011 --> N_012
+    N_010 -->|"Nein"| N_013
+    N_013 -->|"Ja"| N_014
+    N_014 --> N_015
+    N_013 -->|"Nein"| N_016
+    N_016 --> N_017

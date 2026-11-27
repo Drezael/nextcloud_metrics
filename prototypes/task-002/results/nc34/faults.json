@@ -1,0 +1,307 @@
+{
+ "ok": true,
+ "started_at": "2026-11-27T22:49:40+00:00",
+ "nextcloud": "34.0.6.2",
+ "php": "8.5.13",
+ "mode": "faults",
+ "page_size": 4,
+ "scenarios": {
+  "F1_no_count_support": {
+   "walker": {
+    "complete": true,
+    "unique": 51,
+    "duplicates_across_backends": [],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "NoCountBackend",
+      "pages": 3,
+      "uids": 9,
+      "ended": true
+     }
+    ],
+    "anomalies": []
+   },
+   "scenario_uids": [
+    "nc-a",
+    "nc-b",
+    "nc-c",
+    "nc-d",
+    "nc-e",
+    "nc-f",
+    "nc-g",
+    "nc-h",
+    "nc-i"
+   ],
+   "verification_pass_equal": true,
+   "accepted_as_complete": true,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  },
+  "F2_duplicate_uid_across_backends": {
+   "walker": {
+    "complete": false,
+    "unique": 43,
+    "duplicates_across_backends": [
+     "l-active2"
+    ],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "DuplicateUidBackend",
+      "pages": 1,
+      "uids": 2,
+      "ended": true
+     }
+    ],
+    "anomalies": [
+     "UID 'l-active2' in mehreren Backends: OC\\User\\Database,DuplicateUidBackend"
+    ]
+   },
+   "scenario_uids": [
+    "dup-x"
+   ],
+   "verification_pass_equal": true,
+   "accepted_as_complete": false,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  },
+  "F3_unstable_overlapping_pages": {
+   "walker": {
+    "complete": false,
+    "unique": 54,
+    "duplicates_across_backends": [],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "OverlappingPagesBackend",
+      "pages": 4,
+      "uids": 12,
+      "ended": true
+     }
+    ],
+    "anomalies": [
+     "OverlappingPagesBackend: UID mehrfach im selben Backend (instabile Paginierung) 'ov-04'"
+    ]
+   },
+   "scenario_uids": [
+    "ov-01",
+    "ov-02",
+    "ov-03",
+    "ov-04",
+    "ov-05",
+    "ov-06",
+    "ov-07",
+    "ov-08",
+    "ov-09",
+    "ov-10",
+    "ov-11",
+    "ov-12"
+   ],
+   "verification_pass_equal": true,
+   "accepted_as_complete": false,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  },
+  "F4_backend_failure_page2": {
+   "walker": {
+    "complete": false,
+    "unique": 46,
+    "duplicates_across_backends": [],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "FailingBackend",
+      "pages": 1,
+      "uids": 4,
+      "ended": false
+     }
+    ],
+    "anomalies": [
+     "FailingBackend: Ausnahme beim Abruf von Seite 2: RuntimeException"
+    ]
+   },
+   "scenario_uids": [
+    "fb-01",
+    "fb-02",
+    "fb-03",
+    "fb-04"
+   ],
+   "verification_pass_equal": false,
+   "accepted_as_complete": false,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  },
+  "F5_change_during_paging": {
+   "walker": {
+    "complete": false,
+    "unique": 51,
+    "duplicates_across_backends": [],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "ChangingBackend",
+      "pages": 3,
+      "uids": 9,
+      "ended": true
+     }
+    ],
+    "anomalies": [
+     "UID 'ch-01' nicht ueber IUserManager::get aufloesbar"
+    ]
+   },
+   "scenario_uids": [
+    "ch-01",
+    "ch-02",
+    "ch-03",
+    "ch-04",
+    "ch-06",
+    "ch-07",
+    "ch-08",
+    "ch-09",
+    "ch-10"
+   ],
+   "verification_pass_equal": false,
+   "accepted_as_complete": false,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  },
+  "F6_non_string_entries": {
+   "walker": {
+    "complete": false,
+    "unique": 44,
+    "duplicates_across_backends": [],
+    "backends": [
+     {
+      "index": 0,
+      "class": "OC\\User\\Database",
+      "pages": 5,
+      "uids": 16,
+      "ended": true
+     },
+     {
+      "index": 1,
+      "class": "OCA\\User_LDAP\\User_Proxy",
+      "pages": 7,
+      "uids": 26,
+      "ended": true
+     },
+     {
+      "index": 2,
+      "class": "GarbageBackend",
+      "pages": 2,
+      "uids": 2,
+      "ended": true
+     }
+    ],
+    "anomalies": [
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1",
+     "GarbageBackend: ungueltiger UID-Eintrag auf Seite 1"
+    ]
+   },
+   "scenario_uids": [
+    "gb-01",
+    "gb-02"
+   ],
+   "verification_pass_equal": true,
+   "accepted_as_complete": false,
+   "countUsers": {
+    "Database": 16,
+    "LDAP": 26
+   },
+   "countUsersTotal": 42,
+   "count_equals_unique": false
+  }
+ },
+ "finished_at": "2026-11-27T22:49:40+00:00"
+}

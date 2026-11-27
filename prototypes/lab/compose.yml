@@ -1,0 +1,80 @@
+# Isoliertes Prototyp-Labor fuer TASK-001..004 (Nextcloud Metrics).
+# Ausschliesslich synthetische Testdaten; keine Ports nach aussen; Projektname ncmlab.
+# Secrets kommen aus .env (von setup.sh generiert, nicht versioniert).
+name: ncmlab
+
+x-nc: &nc
+  restart: "no"
+  depends_on: [db]
+  networks: [lab]
+  environment: &ncenv
+    MYSQL_HOST: db
+    NEXTCLOUD_ADMIN_USER: admin
+    NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PW}
+    NEXTCLOUD_TRUSTED_DOMAINS: localhost
+    MYSQL_USER: nc
+    MYSQL_PASSWORD: ${DB_PW}
+
+services:
+  db:
+    image: mariadb:11.4
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PW}
+      MARIADB_USER: nc
+      MARIADB_PASSWORD: ${DB_PW}
+    volumes: [db:/var/lib/mysql, ./initdb:/docker-entrypoint-initdb.d:ro]
+    networks: [lab]
+
+  redis:
+    image: redis:7.4-alpine
+    networks: [lab]
+
+  ldap:
+    image: osixia/openldap:1.5.0
+    environment:
+      LDAP_ORGANISATION: Example Test
+      LDAP_DOMAIN: example.test
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PW}
+      LDAP_TLS: "false"
+    networks: [lab]
+
+  nc33a:
+    <<: *nc
+    image: nextcloud:33.0.11-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc33 }
+    volumes: [nc33:/var/www/html, ../:/probe:ro]
+  nc33b:
+    <<: *nc
+    image: nextcloud:33.0.11-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc33 }
+    volumes: [nc33:/var/www/html, ../:/probe:ro]
+    profiles: [nodeb]
+
+  nc34a:
+    <<: *nc
+    image: nextcloud:34.0.6-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc34 }
+    volumes: [nc34:/var/www/html, ../:/probe:ro]
+  nc34b:
+    <<: *nc
+    image: nextcloud:34.0.6-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc34 }
+    volumes: [nc34:/var/www/html, ../:/probe:ro]
+    profiles: [nodeb]
+
+  nc35a:
+    <<: *nc
+    image: nextcloud:35.0.3-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc35 }
+    volumes: [nc35:/var/www/html, ../:/probe:ro]
+  nc35b:
+    <<: *nc
+    image: nextcloud:35.0.3-apache
+    environment: { <<: *ncenv, MYSQL_DATABASE: nc35 }
+    volumes: [nc35:/var/www/html, ../:/probe:ro]
+    profiles: [nodeb]
+
+volumes: { db: {}, nc33: {}, nc34: {}, nc35: {} }
+networks:
+  lab: { internal: false }

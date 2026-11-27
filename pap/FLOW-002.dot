@@ -1,0 +1,38 @@
+digraph flow {
+  graph [rankdir=TB];
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10];
+  N_001 [shape=oval, label="Refresh-Anforderung"];
+  N_002 [shape=diamond, label="Admin, CSRF, gültige Eingabe?"];
+  N_003 [shape=oval, label="403 / ungültig"];
+  N_004 [shape=diamond, label="Gemeinsame Koordination sicher?"];
+  N_005 [shape=oval, label="Refresh blockiert"];
+  N_006 [shape=box, label="Kurze exklusive Sperre; Zustand erneut lesen"];
+  N_007 [shape=diamond, label="Aktiver, nicht abgelaufener Lauf?"];
+  N_008 [shape=box, label="Bestehende Generation zurückgeben; Lock lösen"];
+  N_009 [shape=oval, label="JOIN"];
+  N_010 [shape=diamond, label="Alter Lauf / Arbeit nicht sicher beendet?"];
+  N_011 [shape=box, label="Lock lösen; Recovery erforderlich"];
+  N_012 [shape=oval, label="BUSY / blockiert (FLOW-008)"];
+  N_013 [shape=diamond, label="Auto und Cache frisch?"];
+  N_014 [shape=box, label="Lock lösen; keine Arbeit"];
+  N_015 [shape=oval, label="NOOP"];
+  N_016 [shape=box, label="Neue Generation, Modulzustände, Lease und Backend festlegen; Lock lösen"];
+  N_017 [shape=oval, label="START"];
+  N_001 -> N_002;
+  N_002 -> N_003 [label="Nein"];
+  N_002 -> N_004 [label="Ja"];
+  N_004 -> N_005 [label="Nein"];
+  N_004 -> N_006 [label="Ja"];
+  N_006 -> N_007;
+  N_007 -> N_008 [label="Ja"];
+  N_008 -> N_009;
+  N_007 -> N_010 [label="Nein"];
+  N_010 -> N_011 [label="Ja"];
+  N_011 -> N_012;
+  N_010 -> N_013 [label="Nein"];
+  N_013 -> N_014 [label="Ja"];
+  N_014 -> N_015;
+  N_013 -> N_016 [label="Nein"];
+  N_016 -> N_017;
+}

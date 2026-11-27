@@ -1,0 +1,33 @@
+flowchart TD
+    N_001(["Ergebnis übernehmen"])
+    N_002{"Schema und Ergebnis gültig?"}
+    N_003["Gültiges Fehlerresultat vorbereiten"]
+    N_004["Unveränderlichen Ergebnisblock vorbereiten"]
+    N_005["Kurze Sperre; aktuellen Zustand lesen"]
+    N_006{"Generation aktuell und Rechte gültig?"}
+    N_007["Alten Commit verwerfen; Lock lösen"]
+    N_008(["STALE / abgewiesen"])
+    N_009{"Claim bereits veröffentlicht?"}
+    N_010["Vorhandenen Status zurückgeben; Lock lösen"]
+    N_011(["Idempotent"])
+    N_012{"Claim/Revision gültig und Block lesbar?"}
+    N_013["Commit ablehnen / Fehlerstatus; Lock lösen"]
+    N_014(["Commitfehler"])
+    N_015["Referenz, Fortschritt, Claimstatus atomar publizieren; Lock lösen"]
+    N_016(["Resultat sichtbar"])
+    N_001 --> N_002
+    N_002 -->|"Nein"| N_003
+    N_002 -->|"Ja"| N_004
+    N_003 --> N_005
+    N_004 --> N_005
+    N_005 --> N_006
+    N_006 -->|"Nein"| N_007
+    N_007 --> N_008
+    N_006 -->|"Ja"| N_009
+    N_009 -->|"Ja"| N_010
+    N_010 --> N_011
+    N_009 -->|"Nein"| N_012
+    N_012 -->|"Nein"| N_013
+    N_013 --> N_014
+    N_012 -->|"Ja"| N_015
+    N_015 --> N_016

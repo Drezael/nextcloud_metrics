@@ -1,0 +1,33 @@
+flowchart TD
+    N_001(["App öffnen / manueller Klick"])
+    N_002{"Globaler Admin?"}
+    N_003(["Zugriff verweigert"])
+    N_004[["Cache lesen und prüfen #40;FLOW-009#41;"]]
+    N_005[/"Vorhandene Werte anzeigen"/]
+    N_006{"Aktiver Lauf / manuell / ungültig?"}
+    N_007(["Cache anzeigen; kein Refresh"])
+    N_008[["Start oder Join #40;FLOW-002#41;"]]
+    N_009{"Aktive Generation erhalten?"}
+    N_010(["NOOP: Cache; sonst Fehler anzeigen"])
+    N_011["Button sperren; freie Modulclaims parallel anstoßen"]
+    N_012["Freie Claims / Status / Cache lesen"]
+    N_013[/"Fertige Ergebnisse und Fortschritt anzeigen"/]
+    N_014{"Terminal oder Client beendet?"}
+    N_015["Begrenzt nächsten UI-Schritt planen"]
+    N_016(["Endstatus / UI geschlossen"])
+    N_001 --> N_002
+    N_002 -->|"Nein"| N_003
+    N_002 -->|"Ja"| N_004
+    N_004 --> N_005
+    N_005 --> N_006
+    N_006 -->|"Nein"| N_007
+    N_006 -->|"Ja"| N_008
+    N_008 --> N_009
+    N_009 -->|"Nein"| N_010
+    N_009 -->|"Ja"| N_011
+    N_011 --> N_012
+    N_012 --> N_013
+    N_013 --> N_014
+    N_014 -->|"Nein"| N_015
+    N_015 --> N_012
+    N_014 -->|"Ja"| N_016

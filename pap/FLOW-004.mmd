@@ -1,0 +1,30 @@
+flowchart TD
+    N_001(["Inventar / Count angefordert"])
+    N_002["Backend-Abdeckung / gespeicherten Cursor laden oder initialisieren"]
+    N_003["Nächste begrenzte Seite lesen"]
+    N_004{"Seite gültig und Fortschritt?"}
+    N_005["Unvollständig / Fehler markieren"]
+    N_006["UIDs deduplizieren und Inventarblock speichern"]
+    N_007{"Alle Backends vollständig?"}
+    N_008{"Weitere Seite im Requestbudget?"}
+    N_009["Count = eindeutige UID-Anzahl; vollständig markieren"]
+    N_010[["Resultat / Inventar publizieren #40;FLOW-006#41;"]]
+    N_011(["Inventarstatus"])
+    N_012{"Gesamtbudget und Generation gültig?"}
+    N_013["Cursor und Blöcke als running sichern"]
+    N_001 --> N_002
+    N_002 --> N_003
+    N_003 --> N_004
+    N_004 -->|"Nein"| N_005
+    N_005 --> N_010
+    N_004 -->|"Ja"| N_006
+    N_006 --> N_007
+    N_007 -->|"Ja"| N_009
+    N_007 -->|"Nein"| N_008
+    N_008 -->|"Ja"| N_003
+    N_008 -->|"Nein"| N_012
+    N_009 --> N_010
+    N_010 --> N_011
+    N_012 -->|"Ja"| N_013
+    N_012 -->|"Nein"| N_005
+    N_013 --> N_010

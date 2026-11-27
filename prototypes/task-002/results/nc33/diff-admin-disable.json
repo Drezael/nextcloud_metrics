@@ -1,0 +1,13 @@
+{
+ "identical": false,
+ "changes": {
+  "preferences": {
+   "added": [
+    "ldap-u25\tcore\tenabled\tfalse"
+   ],
+   "removed": [],
+   "added_count": 1,
+   "removed_count": 0
+  }
+ }
+}

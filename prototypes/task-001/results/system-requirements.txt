@@ -1,0 +1,27 @@
+﻿=== Nextcloud 33 system requirements (https://docs.nextcloud.com/server/33/admin_manual/installation/system_requirements.html, abgerufen 2026-11-27T22:45Z)
+   Database requirements for MySQL / MariaDB
+   PHP Runtime |
+   - PostgreSQL 14 / 15 / 16 / 17 / 18 (recommended)
+   - SQLite 3.24+ (only recommended for testing and minimal-instances)
+   - Oracle Database 19c, 21c, 23ai
+   Webserver |
+   - Apache 2.4 with mod_php or php-fpm (recommended)
+   - nginx with php-fpm
+=== Nextcloud 34 system requirements (https://docs.nextcloud.com/server/34/admin_manual/installation/system_requirements.html, abgerufen 2026-11-27T22:45Z)
+   Database requirements for MySQL / MariaDB
+   PHP Runtime |
+   - PostgreSQL 14 / 15 / 16 / 17 / 18 (recommended)
+   - SQLite 3.24+ (only recommended for testing and minimal-instances)
+   - Oracle Database 19c, 21c, 23ai
+   Webserver |
+   - Apache 2.4 with mod_php or php-fpm (recommended)
+   - nginx with php-fpm
+=== Nextcloud 35 system requirements (https://docs.nextcloud.com/server/35/admin_manual/installation/system_requirements.html, abgerufen 2026-11-27T22:45Z)
+   Database requirements for MySQL / MariaDB
+   PHP Runtime |
+   - PostgreSQL 14 / 15 / 16 / 17 / 18 (recommended)
+   - SQLite 3.24+ (only recommended for testing and minimal-instances)
+   - Oracle Database 19c, 21c, 23ai
+   Webserver |
+   - Apache 2.4 with mod_php or php-fpm (recommended)
+   - nginx with php-fpm

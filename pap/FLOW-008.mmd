@@ -1,0 +1,22 @@
+flowchart TD
+    N_001(["Ablauf / Wiederaufnahme prüfen"])
+    N_002["Kurze Sperre; Kontrollzustand lesen"]
+    N_003{"Aktivitätsfrist abgelaufen?"}
+    N_004["Lock lösen; laufenden Status zurückgeben"]
+    N_005(["RUNNING"])
+    N_006["Generation terminal abbrechen; Fencing setzen; alte Werte behalten"]
+    N_007{"Alte Arbeit sicher beendet / begrenzt?"}
+    N_008["Neustart sperren; Lock lösen"]
+    N_009(["BLOCKED"])
+    N_010["Claims bereinigen; neue Generation erlauben; Lock lösen"]
+    N_011(["ABORTED / Neustart möglich"])
+    N_001 --> N_002
+    N_002 --> N_003
+    N_003 -->|"Nein"| N_004
+    N_004 --> N_005
+    N_003 -->|"Ja"| N_006
+    N_006 --> N_007
+    N_007 -->|"Nein"| N_008
+    N_008 --> N_009
+    N_007 -->|"Ja"| N_010
+    N_010 --> N_011
