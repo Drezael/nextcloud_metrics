@@ -2,7 +2,7 @@
 
 **Projekt:** Nextcloud Metrics · **Ziel:** App 1.0
 
-**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01 vom 28.11.2026 · **Paket:** 1.1 · **Datum:** 28.11.2026
+**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01, SRC-003 Entscheidung E-07 und Abnahme TASK-001 vom 28.11.2026 · **Paket:** 1.2 · **Datum:** 28.11.2026
 
 **Status:** vorläufig (`provisional`), prüfbereite Soll-Planung; kein Implementierungs- oder Freigabenachweis.
 
@@ -134,7 +134,7 @@ Kein Starttermin, keine Entwicklerkapazität, kein Budget und keine belastbare A
 | RISK-007 | Metriken durch ungeschützte Routen/Logs offengelegt; Datenschutzverletzung | medium / high | Adminprüfung, Sitzung/CSRF, No-Store, Escape, keine öffentliche Ablage, minimale Logs; Trigger: Normalbenutzer erhält Cache oder UID im Log | Security / QA |
 | RISK-008 | Versionsbruch oder unzulässige interne API; Release inkompatibel | medium / high | Offizielle Wartungsmatrix, Tags statt master, Adapter, automatisierte Tests; Trigger: API-Signatur oder Middleware verändert | Architektur / QA |
 | RISK-009 | Dauerhaft fehlender Quota-Wert bei striktem Erfolg; Cache bleibt ungültig, Last bei wiederholtem Öffnen | medium / high | Fehler sichtbar, kein Retry-Loop, Änderungsentscheidung falls nicht lösbar; DEC-031: nie initialisierte Konten sind kein fehlender Wert mehr – verbleibend bei Backend-Ausfall, ungescannten Werten oder nicht unterstützter Quota-Semantik; Trigger: Erneuter unvollständiger Durchlauf trotz erreichbarer Backends | Produktverantwortung / Backend |
-| RISK-010 | Referenz-App unzulässig kopiert oder Lizenz nicht festgelegt; Release-/Lizenzrisiko | unknown / high | Eigenständige UI und Lizenz-/Assetprüfung vor Freigabe; Trigger: Unklare Herkunft von Code, Assets oder Name | Produktverantwortung / Review |
+| RISK-010 | Referenz-App unzulässig kopiert oder Lizenz nicht festgelegt; Release-/Lizenzrisiko | low / high | Eigenständige UI und Lizenz-/Assetprüfung vor Freigabe; seit Paket 1.2 Identität und Lizenz festgelegt (DEC-032), keine Fremdassets übernommen; Abhängigkeitslizenzen in TASK-025 prüfen.; Trigger: Unklare Herkunft von Code, Assets oder Name | Produktverantwortung / Review |
 
 **BLOCK-001 – offen:** O-01: Nebenwirkungsfreier Verbrauchs-Leseweg für alle geforderten Benutzer je Version/Backend. Fachlich durch DEC-031 geklärt (nie initialisierte Konten = eigener Status); technischer Nachweis TASK-003 (Leseweg C1, Database/LDAP, 33/34/35) liegt vor; Gate-Abnahme MS-001 ausstehend. Quota-Implementierung, Abschluss und Freigabe bis zur Gate-Abnahme blockiert; unbekannte/fehlerhafte Werte verhindern weiterhin strikten Erfolg. Klärung: TASK-003; betroffene Anforderungen: REQ-004, REQ-005, REQ-012, REQ-016, REQ-017, REQ-019; blockierte Aufgaben: TASK-012, TASK-016, TASK-018, TASK-019, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029.
 
@@ -142,7 +142,7 @@ Kein Starttermin, keine Entwicklerkapazität, kein Budget und keine belastbare A
 
 **BLOCK-003 – offen:** O-03: Vollständige Enumeration für alle verfügbaren Backends nicht belegt. Inventar, Count und Quota-Abschluss nicht freigabefähig; keine Abdeckung durch Count allein. Klärung: TASK-002; betroffene Anforderungen: REQ-003, REQ-004, REQ-012, REQ-016, REQ-019; blockierte Aufgaben: TASK-011, TASK-016, TASK-018, TASK-019, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029.
 
-Externe Abhängigkeiten: gepflegte Nextcloud-Release-Tags, zugängliche und zulässige Benutzer-/Quota-Schnittstellen, kompatible PHP-/DB-/Cache-/UI-Kombinationen und Locking-/AppData-Eigenschaften. O-04 und O-05 sind offene Festlegungen mit TASK-001/005/006/026 als Ermittlungsaufgaben. Ohne positive Release-Gate-Kriterien keine Auslieferung.
+Externe Abhängigkeiten: gepflegte Nextcloud-Release-Tags, zugängliche und zulässige Benutzer-/Quota-Schnittstellen, kompatible PHP-/DB-/Cache-/UI-Kombinationen und Locking-/AppData-Eigenschaften. O-04 und O-05 sind offene Festlegungen mit TASK-001/005/006/026 als Ermittlungsaufgaben; der Identitäts-/Lizenzteil von O-05 ist seit Paket 1.2 durch DEC-032 entschieden. Ohne positive Release-Gate-Kriterien keine Auslieferung.
 
 ## Steuerung, Freigaben und Übergabe
 

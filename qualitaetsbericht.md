@@ -2,7 +2,7 @@
 
 **Projekt:** Nextcloud Metrics · **Ziel:** App 1.0
 
-**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01 vom 28.11.2026 · **Paket:** 1.1 · **Datum:** 28.11.2026
+**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01, SRC-003 Entscheidung E-07 und Abnahme TASK-001 vom 28.11.2026 · **Paket:** 1.2 · **Datum:** 28.11.2026
 
 **Status:** vorläufig (`provisional`), prüfbereite Soll-Planung; kein Implementierungs- oder Freigabenachweis.
 
@@ -41,6 +41,14 @@ Konzept 1.0 und sechs Pläne/JSON/PAP als Soll-Planung abgeglichen. Der Builder 
 - Neue Paketbestandteile: `nachweise/` (Statusbericht, Dossiers TASK-001–004/006, Testprotokoll, Entscheidungsbedarf). `prototypes/` enthält Wegwerfcode und Rohdaten; nicht Teil des Manifests.
 - Formale Prüfung mit `nachweise/pruefung/validate_package.py` wiederholt (Ergebnis in `validation.json`); das ursprüngliche Builder-Skript lag nicht vor, die Prüfungen wurden anhand der in `validation.json` 1.0 genannten Prüfkategorien nachgebaut.
 - Offen bleiben E-02 bis E-07 sowie die Gate-Abnahmen von BLOCK-001/002/003.
+
+## Änderungen in Paket 1.2 (28.11.2026)
+
+- **Entscheidung E-07 der Produktverantwortung (SRC-003) als DEC-032 (confirmed) eingearbeitet:** App-ID `metrics`, Anzeigename „Metrics“, AGPL-3.0-or-later, Englisch/Deutsch, Distribution über GitHub Releases. Die Produktverantwortung wählte abweichend vom Vorschlag `instance_metrics` die kurze ID. DEC-027 bleibt `open` für UI-Details und Referenzvergleich; seine Auswirkung wurde ergänzt.
+- **Abnahme TASK-001** durch die Produktverantwortung festgehalten (SRC-003); E-06 (Freigabematrix) bleibt offen. Task-Status in `plan.json` unverändert, weil das Schema nur `planned`/`blocked` kennt.
+- Synchronisiert: Quellen (SRC-003), DEC-032 in TASK-006/007/027/028, RISK-010 (Wahrscheinlichkeit unknown → low, Mitigation ergänzt), Kopfzeilen aller Dokumente, Entscheidungstabelle in 01, Referenzzeilen in 02, Risikotabelle in 04, README. Keine Anforderung geändert.
+- Umgesetzt: TASK-007 (App-Gerüst `metrics/`, nicht Teil des Manifests) mit Unit-Tests und Smoke-Test auf 33/34/35; Ergebnisse in `nachweise/TASK-007-grundgeruest.md` und im Testprotokoll.
+- Formale Prüfung wiederholt (`validation.json`).
 
 ## Reifeentscheidung
 

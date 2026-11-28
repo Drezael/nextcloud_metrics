@@ -3,7 +3,7 @@
   "project": {
     "name": "Nextcloud Metrics",
     "concept_version": "1.0",
-    "package_version": "1.1",
+    "package_version": "1.2",
     "language": "de",
     "kind": "Eigenständige Nextcloud-App / Greenfield-Sollplanung",
     "status": "provisional",
@@ -20,7 +20,8 @@
       "PHP/AppFramework und Vue/Nextcloud UI vorgeschlagen; konkrete Versionen und unterstützte Kombinationen werden in TASK-001 festgelegt.",
       "Kein Budget, Team, Termin oder Kapazität vorgegeben; Aufwand und Fristen offen.",
       "M-01/M-02 sind Machbarkeits-Gates; ohne Nachweise keine Freigabe und keine stillschweigende Anforderungsabsenkung.",
-      "Paket 1.1 (28.11.2026): Entscheidung E-01 der Produktverantwortung als DEC-031 eingearbeitet; übrige Entscheidungen E-02–E-07 offen (nachweise/entscheidungsbedarf.md)."
+      "Paket 1.1 (28.11.2026): Entscheidung E-01 der Produktverantwortung als DEC-031 eingearbeitet; übrige Entscheidungen E-02–E-07 offen (nachweise/entscheidungsbedarf.md).",
+      "Paket 1.2 (28.11.2026): Entscheidung E-07 der Produktverantwortung als DEC-032 eingearbeitet (App-ID metrics, Anzeigename Metrics, AGPL-3.0-or-later, Englisch/Deutsch, GitHub Releases); TASK-001 durch die Produktverantwortung abgenommen (SRC-003). Offen: E-02–E-06 (nachweise/entscheidungsbedarf.md)."
     ]
   },
   "sources": [
@@ -35,6 +36,12 @@
       "title": "Entscheidung der Produktverantwortung zu E-01 (nie initialisierte Konten), 28.11.2026",
       "locator": "nachweise/entscheidungsbedarf.md#e-01",
       "description": "Im Auftragsdialog getroffene Auswahl „Eigener Status (B)“ zur Entscheidungsvorlage E-01 aus TASK-003; Grundlage: Nachweisdossier nachweise/TASK-003-BLOCK-001-quota.md."
+    },
+    {
+      "id": "SRC-003",
+      "title": "Entscheidung der Produktverantwortung zu E-07 (App-Identität, Lizenz, Release-Kanal) und Abnahme TASK-001, 28.11.2026",
+      "locator": "nachweise/entscheidungsbedarf.md#e-07",
+      "description": "Im Auftragsdialog getroffene Auswahl: App-ID/Name „metrics / Metrics“, Lizenz „AGPL-3.0-or-later, EN+DE“, Release-Kanal „GitHub Releases“; Versionsmatrix TASK-001 (33.0.11/34.0.6/35.0.3, Apache + MariaDB 11.4 + Redis 7.4) als Grundlage der Implementierung abgenommen, E-06 bleibt offen. Grundlage: nachweise/TASK-006-identitaet-lizenz-ui.md, nachweise/TASK-001-versionsmatrix.md."
     }
   ],
   "requirements": [
@@ -719,7 +726,7 @@
         "locator": "Kapitel O-05"
       },
       "rationale": "Keine unautorisierte Kopie oder Veröffentlichung.",
-      "impact": "TASK-006; Release erst nach Freigabe."
+      "impact": "TASK-006; Release erst nach Freigabe. App-ID, Name, Lizenz, Sprachen und Distribution seit Paket 1.2 durch DEC-032 entschieden; offen bleiben UI-Details (UI-Briefing TASK-006 ist Entwurf) und der Referenzvergleich (Referenz-App öffentlich nicht auffindbar)."
     },
     {
       "id": "DEC-028",
@@ -768,6 +775,18 @@
       },
       "rationale": "TASK-003: Für nie initialisierte Konten existiert in Nextcloud kein Verbrauchswert; der einzige Core-Weg (getUserFolder) initialisiert das Konto und meldet 0. Ohne Präzisierung wäre der Cache in typischen LDAP-Instanzen nie frisch (RISK-009).",
       "impact": "Präzisiert REQ-004/REQ-012 (Quelle A-04/A-12/Q17 unverändert); betrifft DEC-023, BLOCK-001, RISK-009, TASK-003/012/018/021, TEST-009/010, FLOW-005/007."
+    },
+    {
+      "id": "DEC-032",
+      "topic": "E-07 / O-05 – App-Identität, Lizenz, Sprachen, Release-Kanal",
+      "statement": "App-ID „metrics“ (Verzeichnis- und Routenpräfix /apps/metrics, PHP-Namespace OCA\\Metrics), Anzeigename „Metrics“; Lizenz AGPL-3.0-or-later mit SPDX-Headern; Quelltexte Englisch, Übersetzung Deutsch in v1; Distribution über GitHub Releases des Projekt-Repositorys. Veröffentlichung nur nach Release-Gate MS-008 und menschlicher Freigabe; kein App-Store-Upload.",
+      "status": "confirmed",
+      "source_ref": {
+        "source_id": "SRC-003",
+        "locator": "E-07"
+      },
+      "rationale": "TASK-006: ID im App-Store-Katalog und in den Core-Apps 33.0.11/34.0.6/35.0.3 frei (27.11.2026); kein Markenbestandteil „Nextcloud“ im Namen; AGPL verträglich mit @nextcloud/vue. Die Produktverantwortung hat die kurze ID trotz des höheren künftigen Kollisionsrisikos gewählt.",
+      "impact": "Konkretisiert DEC-027 (Identitätsteil); betrifft REQ-020, RISK-010, TASK-006/007/027/028, MS-003/MS-008."
     }
   ],
   "risks": [
@@ -865,9 +884,9 @@
       "id": "RISK-010",
       "description": "Referenz-App unzulässig kopiert oder Lizenz nicht festgelegt",
       "impact": "Release-/Lizenzrisiko",
-      "likelihood": "unknown",
+      "likelihood": "low",
       "severity": "high",
-      "mitigation": "Eigenständige UI und Lizenz-/Assetprüfung vor Freigabe",
+      "mitigation": "Eigenständige UI und Lizenz-/Assetprüfung vor Freigabe; seit Paket 1.2 Identität und Lizenz festgelegt (DEC-032), keine Fremdassets übernommen; Abhängigkeitslizenzen in TASK-025 prüfen.",
       "trigger": "Unklare Herkunft von Code, Assets oder Name",
       "owner_role": "Produktverantwortung / Review"
     }
@@ -1292,7 +1311,8 @@
       ],
       "depends_on": [],
       "decision_ids": [
-        "DEC-027"
+        "DEC-027",
+        "DEC-032"
       ],
       "risk_ids": [
         "RISK-010",
@@ -1337,7 +1357,8 @@
       ],
       "decision_ids": [
         "DEC-018",
-        "DEC-027"
+        "DEC-027",
+        "DEC-032"
       ],
       "risk_ids": [
         "RISK-008",
@@ -2411,7 +2432,8 @@
         "DEC-006",
         "DEC-018",
         "DEC-026",
-        "DEC-027"
+        "DEC-027",
+        "DEC-032"
       ],
       "risk_ids": [
         "RISK-008",
@@ -2460,7 +2482,8 @@
       "decision_ids": [
         "DEC-006",
         "DEC-018",
-        "DEC-027"
+        "DEC-027",
+        "DEC-032"
       ],
       "risk_ids": [
         "RISK-003",

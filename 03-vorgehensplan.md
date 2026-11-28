@@ -2,7 +2,7 @@
 
 **Projekt:** Nextcloud Metrics · **Ziel:** App 1.0
 
-**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01 vom 28.11.2026 · **Paket:** 1.1 · **Datum:** 28.11.2026
+**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01, SRC-003 Entscheidung E-07 und Abnahme TASK-001 vom 28.11.2026 · **Paket:** 1.2 · **Datum:** 28.11.2026
 
 **Status:** vorläufig (`provisional`), prüfbereite Soll-Planung; kein Implementierungs- oder Freigabenachweis.
 

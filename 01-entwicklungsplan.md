@@ -2,7 +2,7 @@
 
 **Projekt:** Nextcloud Metrics · **Ziel:** App 1.0
 
-**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01 vom 28.11.2026 · **Paket:** 1.1 · **Datum:** 28.11.2026
+**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01, SRC-003 Entscheidung E-07 und Abnahme TASK-001 vom 28.11.2026 · **Paket:** 1.2 · **Datum:** 28.11.2026
 
 **Status:** vorläufig (`provisional`), prüfbereite Soll-Planung; kein Implementierungs- oder Freigabenachweis.
 
@@ -182,11 +182,12 @@ Betrieb: App-Deaktivierung und Cache-Neuaufbau als Rückfall; keine Core-Datenmi
 | DEC-024 / Kapitel O-03 | open | Vollständigkeit und Deduplizierung für alle tatsächlich eingesetzten Backends noch nachzuweisen. | BLOCK-003; keine Erfolgsmeldung bei fehlender Abdeckung. |
 | DEC-025 / Kapitel O-02 | open | Atomare Koordination und konsistente AppData-Veröffentlichung auch bei Cache-Eviction und Mehrknotenbetrieb offen. | BLOCK-002; bei fehlendem Nachweis fail closed. |
 | DEC-026 / Kapitel O-04 | open | Genaue Matrix, Cache-Retention, Lease-/Requestgrenzen, Skalierungsprofil und Grenzwerte fehlen. | TASK-001/005/026; Freigabeprofil erforderlich. |
-| DEC-027 / Kapitel O-05 | open | App-ID, Name, Lizenz, Distribution, Sprachen und UI-Details festlegen; Referenz-App prüfen. | TASK-006; Release erst nach Freigabe. |
+| DEC-027 / Kapitel O-05 | open | App-ID, Name, Lizenz, Distribution, Sprachen und UI-Details festlegen; Referenz-App prüfen. | TASK-006; Release erst nach Freigabe. App-ID, Name, Lizenz, Sprachen und Distribution seit Paket 1.2 durch DEC-032 entschieden; offen bleiben UI-Details (UI-Briefing TASK-006 ist Entwurf) und der Referenzvergleich (Referenz-App öffentlich nicht auffindbar). |
 | DEC-028 / Kapitel 7.3, 7.5 | proposed | Inventar mit vollständigem Seitenlauf und UID-Menge; unabhängigen Count vorläufig markieren, Abgleich beim Abschluss; Änderungen während Lauf als unvollständig behandeln, wenn nachweisbar. Kein atomarer Instanz-Snapshot versprechen. | TASK-002/011/018; Nachweis je Backend. |
 | DEC-029 / Kapitel 7.4–7.5 | proposed | Neue Generation erst nach sicher begrenzter alter Arbeit bzw. nachgewiesenem Ende; bei nicht belegbarer Schranke blockieren statt doppelt abfragen. Status-Abfragen nur während offener UI; keine automatische Neuerfassung im offenen Tab. | TASK-004/017; Freigabe bei kontrollierter Wiederaufnahme. |
 | DEC-030 / Kapitel 7.6 | proposed | Unbekannt ans Ende; unbegrenzt separat und bei Größen aufsteigend nach endlichen Werten; UID als stabiler Tie-breaker; Bytewerte konsistent formatiert. | TASK-020/021; UI-Abnahme. |
 | DEC-031 / SRC-002, E-01 | confirmed | Konten ohne Home-Speicher in Nextcloud (kein Home-Mount im Mount-Cache, d. h. noch nie initialisiert) erhalten den eigenen, nachgewiesenen Endstatus „Nicht initialisiert – kein Speicher angelegt“. Verbrauch, Rest und Auslastung werden nicht als Zahl (auch nicht als 0) ausgegeben; Quota-Art und Gesamtquota werden angezeigt. Dieser Status gilt für die strikte Vollständigkeit (Q17/A-12) als erfolgreich erfasster Wert. Unbekannte, fehlerhafte, ungescannte oder wegen Backend-Ausfall nicht lesbare Werte verhindern weiterhin den Erfolg. Keine Initialisierung zur Wertermittlung (A-19). | Präzisiert REQ-004/REQ-012 (Quelle A-04/A-12/Q17 unverändert); betrifft DEC-023, BLOCK-001, RISK-009, TASK-003/012/018/021, TEST-009/010, FLOW-005/007. |
+| DEC-032 / SRC-003, E-07 | confirmed | App-ID „metrics“ (Verzeichnis- und Routenpräfix /apps/metrics, PHP-Namespace OCA\Metrics), Anzeigename „Metrics“; Lizenz AGPL-3.0-or-later mit SPDX-Headern; Quelltexte Englisch, Übersetzung Deutsch in v1; Distribution über GitHub Releases des Projekt-Repositorys. Veröffentlichung nur nach Release-Gate MS-008 und menschlicher Freigabe; kein App-Store-Upload. | Konkretisiert DEC-027 (Identitätsteil); betrifft REQ-020, RISK-010, TASK-006/007/027/028, MS-003/MS-008. |
 
 **BLOCK-001 – offen:** O-01: Nebenwirkungsfreier Verbrauchs-Leseweg für alle geforderten Benutzer je Version/Backend. Fachlich durch DEC-031 geklärt (nie initialisierte Konten = eigener Status); technischer Nachweis TASK-003 (Leseweg C1, Database/LDAP, 33/34/35) liegt vor; Gate-Abnahme MS-001 ausstehend. Quota-Implementierung, Abschluss und Freigabe bis zur Gate-Abnahme blockiert; unbekannte/fehlerhafte Werte verhindern weiterhin strikten Erfolg. Klärung: TASK-003; betroffene Anforderungen: REQ-004, REQ-005, REQ-012, REQ-016, REQ-017, REQ-019; blockierte Aufgaben: TASK-012, TASK-016, TASK-018, TASK-019, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029.
 
@@ -194,4 +195,4 @@ Betrieb: App-Deaktivierung und Cache-Neuaufbau als Rückfall; keine Core-Datenmi
 
 **BLOCK-003 – offen:** O-03: Vollständige Enumeration für alle verfügbaren Backends nicht belegt. Inventar, Count und Quota-Abschluss nicht freigabefähig; keine Abdeckung durch Count allein. Klärung: TASK-002; betroffene Anforderungen: REQ-003, REQ-004, REQ-012, REQ-016, REQ-019; blockierte Aufgaben: TASK-011, TASK-016, TASK-018, TASK-019, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029.
 
-Die vollständige Risiko-/Gate-Matrix steht in `04-projektplan.md`. O-04 und O-05 werden in TASK-001/005/006/026 entschieden; ohne Produktfreigabe kein Release. Technische Machbarkeit nicht behauptet.
+Die vollständige Risiko-/Gate-Matrix steht in `04-projektplan.md`. O-04 und O-05 werden in TASK-001/005/006/026 entschieden (O-05 bis auf UI-Details seit Paket 1.2 durch DEC-032); ohne Produktfreigabe kein Release. Technische Machbarkeit nicht behauptet.

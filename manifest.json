@@ -1,57 +1,57 @@
 {
   "schema_version": "1.0",
   "project": "Nextcloud Metrics",
-  "package_version": "1.1",
+  "package_version": "1.2",
   "files": [
     {
       "path": "01-entwicklungsplan.md",
-      "bytes": 31530,
-      "sha256": "6ff7b6aa119816e22e6b310c5d0798220307c1a10d655f28103f9e39ef3c597f"
+      "bytes": 32376,
+      "sha256": "1b47252f123e481c97b23cbf0b384b6f4af37c8a29fa486e39f193f5f8f9fddc"
     },
     {
       "path": "02-implementierungsplan.md",
-      "bytes": 82223,
-      "sha256": "555feb44117cd2081ee86098e49cd37b531d2bc3ee096f2be17c39b86a4c1528"
+      "bytes": 82375,
+      "sha256": "1114bee42c996c0bc5c1a93158792e46fe40d7e3624f8f7333d5b7a1b7cba100"
     },
     {
       "path": "03-vorgehensplan.md",
-      "bytes": 6630,
-      "sha256": "c14f5ccb38f7ef07ff287ee05aef7397ef9077927267328ecf3e5f587e852288"
+      "bytes": 6678,
+      "sha256": "5d0c2d6d52a017da17d5516a4e36ed51262918ce9989aa495c678875c276fc5e"
     },
     {
       "path": "04-projektplan.md",
-      "bytes": 15370,
-      "sha256": "1dedb5f295448f698d63c0fabf48c6d9ccb2fff0c907bf1c67f5539105970eec"
+      "bytes": 15632,
+      "sha256": "b9d35ef0f810a16954cbc9b270086b56116ad7b089b7ac784ea0d6a78443fd3c"
     },
     {
       "path": "05-ablaufplan.md",
-      "bytes": 18365,
-      "sha256": "a59706d73dd944d6f123a7d55758acc0258e018d6b48717e74396044a12b856d"
+      "bytes": 18413,
+      "sha256": "06c7d4d3772cbd3308dbb9ece1e9eb2e589ca93bbd0622f4bce1fa832d50fc97"
     },
     {
       "path": "06-programmablaufplan.md",
-      "bytes": 26963,
-      "sha256": "9f0666e67631bd6e8e6670bc2da8a3199d0d0052e388bd840d5d09b011ba5711"
+      "bytes": 27011,
+      "sha256": "2b99689cd4928ae77bbe365dc1305cabfa54efae307a20d9f1901a928c98b5be"
     },
     {
       "path": "AGENT_README.md",
-      "bytes": 3444,
-      "sha256": "f91890946790838f571a4d322076bedf27fe95ce09b38f3aee2ee89231d742fc"
+      "bytes": 3492,
+      "sha256": "f1cc5eeeba7aa4b9d98310a708cfd15b4de3a34b3c49095cc18ee8322aeb9aa9"
     },
     {
       "path": "README.md",
-      "bytes": 3495,
-      "sha256": "d19e932d82ee45fb2ff63897abd82e3ad3bf3eca603f105fbd5727e0a83b5125"
+      "bytes": 3736,
+      "sha256": "45274fab809fe1ea296133363ca605594743d472ed139b612e10c20880f13c61"
     },
     {
       "path": "nachweise/README.md",
-      "bytes": 3651,
-      "sha256": "4a0ac632cf9796032b88ff73eecdda50d0d326c052eee04e5fba76587dddb80d"
+      "bytes": 4797,
+      "sha256": "96d37186d99d02f9d27cb8b59476671a8710b80be6054d74cc89dc198b57cb43"
     },
     {
       "path": "nachweise/TASK-001-versionsmatrix.md",
-      "bytes": 9555,
-      "sha256": "59c5676ad5725d2c5959ec4177c03847b0c1691d55d26960244c38d03df22c45"
+      "bytes": 9787,
+      "sha256": "16d5707f9962e9ae4d4a2917f9e899b062647db0f2d0ea181f5616342f5af998"
     },
     {
       "path": "nachweise/TASK-002-BLOCK-003-inventar.md",
@@ -70,13 +70,18 @@
     },
     {
       "path": "nachweise/TASK-006-identitaet-lizenz-ui.md",
-      "bytes": 4778,
-      "sha256": "e9bfecd9b9d7479e37587481eefbfbb1a520e9a8d07d90afe62ac5d69686bf5d"
+      "bytes": 5042,
+      "sha256": "48cac2f0deb13a2831704d1dc08ee292861ab99fafd9a2811e80dd97a79fe359"
+    },
+    {
+      "path": "nachweise/TASK-007-grundgeruest.md",
+      "bytes": 8072,
+      "sha256": "7f54f918d43ff697558d4b76e770e4d4f1e5d3d6a4a8bc611bd7dc20e34ee43a"
     },
     {
       "path": "nachweise/entscheidungsbedarf.md",
-      "bytes": 7095,
-      "sha256": "55e4a9de31e01404fb6a1d7e600e5d32eb726fbadc6ade81ed3791f4dddfc1a2"
+      "bytes": 7937,
+      "sha256": "1420a98d807c1e7adf8c2b4776c8c740565c8a30e5b1b1754f64b12bb9c16673"
     },
     {
       "path": "nachweise/pruefung/validate_package.py",
@@ -85,8 +90,8 @@
     },
     {
       "path": "nachweise/testprotokoll.md",
-      "bytes": 5080,
-      "sha256": "abb2e9569eaa61ba90f6a1e8a6bf99cbb9ef8b258e76872f74a2ca3260c83fef"
+      "bytes": 6544,
+      "sha256": "3941e5de4ee282c136e6e23c9a04285b1ef797662317797054c0e7dc587e122d"
     },
     {
       "path": "pap/FLOW-001.dot",
@@ -225,8 +230,8 @@
     },
     {
       "path": "plan.json",
-      "bytes": 169156,
-      "sha256": "92c0499bd286fb60a6169745aee22abff435f5f37e44d49292a3b14742771b41"
+      "bytes": 171602,
+      "sha256": "a207fec4dd842743018f8ad69efa056dc49f83e7df3a75f6be7047162d216b3d"
     },
     {
       "path": "plan.schema.json",
@@ -235,8 +240,8 @@
     },
     {
       "path": "qualitaetsbericht.md",
-      "bytes": 6391,
-      "sha256": "4b5e2d962e21308195213e0beb81941e2ea2c5aea02b621f476c930d476d54bf"
+      "bytes": 7600,
+      "sha256": "18dfea43f9fc1f00534c12ed4b3bf6d6b16d336fa709ccda80d87e824a3e2918"
     },
     {
       "path": "quellen/nextcloud-metrics-konzept-v1.md",
@@ -256,7 +261,7 @@
     {
       "path": "validation.json",
       "bytes": 1553,
-      "sha256": "1b1898d6c3480cbc2490321ea9e8fb8b07546806abac38751860058adc440fb7"
+      "sha256": "4eeff43fa562fabbdb24d5178dc293d52e60b5c88e06a4a0addb96f7bea0616f"
     }
   ]
 }

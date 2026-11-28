@@ -2,13 +2,13 @@
 
 **Projekt:** Nextcloud Metrics · **Ziel:** App 1.0
 
-**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01 vom 28.11.2026 · **Paket:** 1.1 · **Datum:** 28.11.2026
+**Konzeptquelle:** SRC-001, Konzept 1.0 vom 27.11.2026; SRC-002 Entscheidung E-01, SRC-003 Entscheidung E-07 und Abnahme TASK-001 vom 28.11.2026 · **Paket:** 1.2 · **Datum:** 28.11.2026
 
 **Status:** vorläufig (`provisional`), prüfbereite Soll-Planung; kein Implementierungs- oder Freigabenachweis.
 
 ## Implementierungsumfang und Voraussetzungen
 
-Greenfield-Sollplanung aus SRC-001; keine gesichtete Implementierung und keine Laufzeitfreigabe. Zielversion App 1.0. Nur die übergebenen Anforderungen; keine früheren Gespräche. Erforderlich: isolierte Nextcloud-Instanzen je stabilem unterstützten Tag, synthetische lokale/LDAP-/deaktivierte/nicht initialisierte Konten, Test-Volumes, gemeinsames Cache-/AppData-Profil, Zwei-Prozess-/Mehrknoten-Test, kontrollierbare Uhr und HTTP-Fault-Injection. Repository, Team, Budget, Lizenz und App-ID offen.
+Greenfield-Sollplanung aus SRC-001; keine gesichtete Implementierung und keine Laufzeitfreigabe. Zielversion App 1.0. Nur die übergebenen Anforderungen; keine früheren Gespräche. Erforderlich: isolierte Nextcloud-Instanzen je stabilem unterstützten Tag, synthetische lokale/LDAP-/deaktivierte/nicht initialisierte Konten, Test-Volumes, gemeinsames Cache-/AppData-Profil, Zwei-Prozess-/Mehrknoten-Test, kontrollierbare Uhr und HTTP-Fault-Injection. Repository, Team und Budget offen; App-ID, Lizenz, Sprachen und Release-Kanal seit Paket 1.2 durch DEC-032 festgelegt.
 
 Definition of Ready: Task explizit beauftragt; Vorgänger-Nachweise vorhanden, Blocker aufgelöst, gültiger Vertrag/Matrix und Testfixtures, keine Produktivkonten. TASK-001 und TASK-006 sind die ersten unabhängigen Aufträge; TASK-002/003/004 folgen auf Matrix. TASK-005 erst nach Koordinationsnachweis.
 
@@ -201,7 +201,7 @@ Die folgenden 29 Aufträge sind atomare, separat reviewbare Arbeitseinheiten. Ve
 
 **Ziel:** App-Identität, Lizenz und UI-Referenz entscheiden als separat prüfbaren Liefergegenstand umsetzen. **Phase/Rolle:** MS-003 Grundgerüst / Produktverantwortung / Review. **Status:** `planned`.
 
-**Referenzen:** Anforderungen REQ-020, REQ-021, REQ-017; Entscheidungen DEC-027; Risiken RISK-010, RISK-007; Blocker –; Tests TEST-017; PAP –. **Vorgänger:** –.
+**Referenzen:** Anforderungen REQ-020, REQ-021, REQ-017; Entscheidungen DEC-027, DEC-032; Risiken RISK-010, RISK-007; Blocker –; Tests TEST-017; PAP –. **Vorgänger:** –.
 
 **Voraussetzungen:**
 - Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.
@@ -225,7 +225,7 @@ Die folgenden 29 Aufträge sind atomare, separat reviewbare Arbeitseinheiten. Ve
 
 **Ziel:** Entwicklungs-App und Build-Gerüst aufsetzen als separat prüfbaren Liefergegenstand umsetzen. **Phase/Rolle:** MS-003 Grundgerüst / Backend / Build. **Status:** `planned`.
 
-**Referenzen:** Anforderungen REQ-001, REQ-017, REQ-018, REQ-020; Entscheidungen DEC-018, DEC-027; Risiken RISK-008, RISK-010; Blocker –; Tests TEST-015; PAP –. **Vorgänger:** TASK-001, TASK-006.
+**Referenzen:** Anforderungen REQ-001, REQ-017, REQ-018, REQ-020; Entscheidungen DEC-018, DEC-027, DEC-032; Risiken RISK-008, RISK-010; Blocker –; Tests TEST-015; PAP –. **Vorgänger:** TASK-001, TASK-006.
 
 **Voraussetzungen:**
 - Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.
@@ -702,7 +702,7 @@ Die folgenden 29 Aufträge sind atomare, separat reviewbare Arbeitseinheiten. Ve
 
 **Ziel:** Versionsmatrix und Freigabe-Gate zusammenführen als separat prüfbaren Liefergegenstand umsetzen. **Phase/Rolle:** MS-007 Integration und Tests / Architektur / QA. **Status:** `blocked`.
 
-**Referenzen:** Anforderungen REQ-017, REQ-018, REQ-020, REQ-021, REQ-022; Entscheidungen DEC-006, DEC-018, DEC-026, DEC-027; Risiken RISK-008, RISK-010; Blocker BLOCK-001, BLOCK-002, BLOCK-003; Tests TEST-015, TEST-021; PAP –. **Vorgänger:** TASK-023, TASK-024, TASK-025, TASK-026.
+**Referenzen:** Anforderungen REQ-017, REQ-018, REQ-020, REQ-021, REQ-022; Entscheidungen DEC-006, DEC-018, DEC-026, DEC-027, DEC-032; Risiken RISK-008, RISK-010; Blocker BLOCK-001, BLOCK-002, BLOCK-003; Tests TEST-015, TEST-021; PAP –. **Vorgänger:** TASK-023, TASK-024, TASK-025, TASK-026.
 
 **Voraussetzungen:**
 - Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.
@@ -725,7 +725,7 @@ Die folgenden 29 Aufträge sind atomare, separat reviewbare Arbeitseinheiten. Ve
 
 **Ziel:** Reproduzierbares Release-Artefakt vorbereiten als separat prüfbaren Liefergegenstand umsetzen. **Phase/Rolle:** MS-008 Release und Betrieb / Build / Release. **Status:** `blocked`.
 
-**Referenzen:** Anforderungen REQ-017, REQ-018, REQ-020, REQ-021; Entscheidungen DEC-006, DEC-018, DEC-027; Risiken RISK-003, RISK-007, RISK-008, RISK-010; Blocker BLOCK-001, BLOCK-002, BLOCK-003; Tests TEST-013, TEST-015, TEST-018, TEST-021; PAP –. **Vorgänger:** TASK-027.
+**Referenzen:** Anforderungen REQ-017, REQ-018, REQ-020, REQ-021; Entscheidungen DEC-006, DEC-018, DEC-027, DEC-032; Risiken RISK-003, RISK-007, RISK-008, RISK-010; Blocker BLOCK-001, BLOCK-002, BLOCK-003; Tests TEST-013, TEST-015, TEST-018, TEST-021; PAP –. **Vorgänger:** TASK-027.
 
 **Voraussetzungen:**
 - Beauftragte Aufgabe; Vorgänger mit Nachweis abgeschlossen.

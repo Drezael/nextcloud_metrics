@@ -1,0 +1,39 @@
+{
+	"name": "drezael/metrics",
+	"description": "Metrics – storage, user and quota overview for Nextcloud administrators",
+	"type": "project",
+	"license": "AGPL-3.0-or-later",
+	"authors": [
+		{
+			"name": "The Metrics app authors"
+		}
+	],
+	"require": {
+		"php": ">=8.2 <8.6"
+	},
+	"require-dev": {
+		"nextcloud/ocp": "dev-stable33",
+		"phpunit/phpunit": "^11.5"
+	},
+	"autoload": {
+		"psr-4": {
+			"OCA\\Metrics\\": "lib/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"OCA\\Metrics\\Tests\\": "tests/"
+		}
+	},
+	"scripts": {
+		"lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
+		"test:unit": "phpunit -c tests/phpunit.xml --no-coverage"
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true,
+		"platform": {
+			"php": "8.2.0"
+		}
+	}
+}

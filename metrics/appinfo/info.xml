@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 The Metrics app authors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>metrics</id>
+	<name>Metrics</name>
+	<summary>Storage, user and quota overview for administrators</summary>
+	<description><![CDATA[Metrics shows administrators the physical storage of the data directory, the number of users and every user's quota usage.
+
+Development build (TASK-007 skeleton): no navigation entry, no routes, no background jobs.]]></description>
+	<version>0.1.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>The Metrics app authors</author>
+	<namespace>Metrics</namespace>
+	<category>monitoring</category>
+	<bugs>https://github.com/Drezael/nextcloud_metrics/issues</bugs>
+	<repository type="git">https://github.com/Drezael/nextcloud_metrics.git</repository>
+	<dependencies>
+		<php min-version="8.2" max-version="8.5"/>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+</info>

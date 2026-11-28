@@ -1,6 +1,6 @@
 # TASK-001 – Release- und API-Kompatibilitätsmatrix
 
-**Status:** durchgeführt, Lieferobjekte erstellt – **Review/Abnahme durch Architektur/QA ausstehend** (plan.json-Status unverändert `planned`; siehe [README](README.md)).
+**Status:** durchgeführt und **am 28.11.2026 durch die Produktverantwortung als Grundlage der Implementierung abgenommen** (SRC-003). Die Erweiterung zur Freigabematrix bleibt offen (E-06). plan.json-Status unverändert `planned`, weil das Schema keinen Abschlussstatus kennt.
 **Bezug:** REQ-016, REQ-017, REQ-018 · DEC-006, DEC-018, DEC-026 · RISK-008 · TEST-015 (Teilfall) · MS-001
 **Durchgeführt:** 27./28.11.2026 · Quellen live abgerufen am 27.11.2026 (UTC)
 
@@ -30,7 +30,7 @@ Hilfsdienste: `mariadb:11.4` sha256:2194236514de…, `redis:7.4-alpine` sha256:b
 
 Offizielle Systemanforderungen 33/34/35 (abgerufen 27.11.2026, `prototypes/task-001/results/system-requirements.txt`): MySQL/MariaDB, PostgreSQL 14–18, SQLite 3.24+ (nur Test/Minimal), Oracle 19c/21c/23ai; Apache 2.4 mit mod_php oder php-fpm, nginx mit php-fpm.
 
-**Abgeleiteter Vorschlag für App-Metadaten (nicht freigegeben):** `<nextcloud min-version="33" max-version="35"/>`, `<php min-version="8.2" max-version="8.5"/>`. App-Code muss damit PHP-8.2-kompatibel sein, obwohl die offiziellen Images 8.4/8.5 enthalten.
+**Abgeleitete App-Metadaten (seit TASK-007 in `metrics/appinfo/info.xml` umgesetzt):** `<nextcloud min-version="33" max-version="35"/>`, `<php min-version="8.2" max-version="8.5"/>`. Frontend-Werkzeugkette der Tags: Node ^24, Vite 7.3.7, Vue 3.5, `@nextcloud/vue` 9.13/9.14 (siehe TASK-007). App-Code muss damit PHP-8.2-kompatibel sein, obwohl die offiziellen Images 8.4/8.5 enthalten.
 
 ## 3. Testumgebung (TASK-001 Schritt 3)
 

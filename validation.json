@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "package_version": "1.1",
+  "package_version": "1.2",
   "validated_at": "2026-11-28",
   "validator": "nachweise/pruefung/validate_package.py (Nachbau; Original-Builder nicht im Paket)",
   "structural_validation": "passed",
@@ -22,8 +22,8 @@
     "risks": 10,
     "blockers": 3,
     "flows": 9,
-    "decisions": 32,
-    "sources": 2
+    "decisions": 33,
+    "sources": 3
   },
   "svg_rendered": [
     "FLOW-001",

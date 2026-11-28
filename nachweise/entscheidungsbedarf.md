@@ -1,6 +1,6 @@
 # Entscheidungsbedarf aus TASK-001 bis TASK-006
 
-Außer E-01 sind alle Punkte **Vorschläge bzw. offene Fragen**. Bestätigte Anforderungen (A-01–A-19, Q00–Q17) wurden nur im Umfang von E-01 präzisiert. Nach einer Entscheidung: IDs erhalten, Plan und abgeleitete Dateien synchronisieren, neue Paketversion, formale Prüfungen wiederholen (AGENT_README).
+Außer E-01 und E-07 sind alle Punkte **Vorschläge bzw. offene Fragen**. Bestätigte Anforderungen (A-01–A-19, Q00–Q17) wurden nur im Umfang von E-01 präzisiert. Nach einer Entscheidung: IDs erhalten, Plan und abgeleitete Dateien synchronisieren, neue Paketversion, formale Prüfungen wiederholen (AGENT_README).
 
 | ID | Thema | Blocker | Entscheider | Stand |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Außer E-01 sind alle Punkte **Vorschläge bzw. offene Fragen**. Bestätigte Anf
 | E-04 | Speicherort des Kontrollzustands (AppData A/B vs. IAppConfig) | BLOCK-002 | Architektur | offen |
 | E-05 | Eignungsregel für den „verteilten“ Cache | BLOCK-002 | Architektur | offen |
 | E-06 | Umfang der Freigabematrix (O-04) | – | Produktverantwortung + Betrieb | offen |
-| E-07 | App-ID, Name, Lizenz, Sprachen, Release-Kanal (O-05) | – | Produktverantwortung | offen |
+| E-07 | App-ID, Name, Lizenz, Sprachen, Release-Kanal (O-05) | – | Produktverantwortung | **entschieden 28.11.2026 → DEC-032, Paket 1.2** |
 
 ## E-01 – Nie initialisierte Konten (BLOCK-001)
 
@@ -54,3 +54,7 @@ Geprüft: Apache mod_php + MariaDB 11.4 (+ Redis 7.4, OpenLDAP) auf 33.0.11/34.0
 ## E-07 – Identität/Lizenz (O-05)
 
 Vorschläge in [TASK-006](TASK-006-identitaet-lizenz-ui.md): ID `instance_metrics`, Anzeigename „Metrics“, AGPL-3.0-or-later, Englisch + Deutsch, Pilot zunächst ohne App Store. Name „Nextcloud Metrics“ markenrechtlich prüfen. Referenz-App nicht öffentlich auffindbar.
+
+**Entscheidung (28.11.2026, Produktverantwortung im Auftragsdialog, SRC-003):** App-ID **`metrics`** mit Anzeigename **„Metrics“** (abweichend vom Vorschlag `instance_metrics`; das höhere künftige Kollisionsrisiko der kurzen ID ist damit bewusst akzeptiert), Lizenz **AGPL-3.0-or-later**, Sprachen **Englisch (Quelltexte) + Deutsch**, Release-Kanal **GitHub Releases**. Eingearbeitet als **DEC-032** (confirmed) in Paket 1.2; DEC-027 bleibt für UI-Details und Referenzvergleich offen. Kein Upload und keine Veröffentlichung ohne Release-Gate MS-008.
+
+**Abnahme TASK-001 (28.11.2026, SRC-003):** Versionsmatrix 33.0.11/34.0.6/35.0.3 (Apache mod_php + MariaDB 11.4 + Redis 7.4) als Grundlage der Implementierung abgenommen. Die Erweiterung zur Freigabematrix bleibt als E-06 offen.

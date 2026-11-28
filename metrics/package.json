@@ -1,0 +1,29 @@
+{
+	"name": "metrics",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Metrics – storage, user and quota overview for Nextcloud administrators",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"build": "vite --mode production build",
+		"dev": "vite --mode development build",
+		"watch": "vite --mode development build --watch"
+	},
+	"browserslist": [
+		"extends @nextcloud/browserslist-config"
+	],
+	"engines": {
+		"node": "^24.0.0",
+		"npm": "^11.0.0"
+	},
+	"dependencies": {
+		"@nextcloud/vue": "^9.14.1",
+		"vue": "^3.5.45"
+	},
+	"devDependencies": {
+		"@nextcloud/browserslist-config": "^3.1.2",
+		"@nextcloud/vite-config": "^2.5.4",
+		"vite": "^7.3.7"
+	}
+}

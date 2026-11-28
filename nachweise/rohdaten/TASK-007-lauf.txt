@@ -1,0 +1,131 @@
+### scripts/build.sh (2026-11-28T22:50:52Z)
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Nothing to install, update or remove
+Generating optimized autoload files
+25 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+
+added 525 packages in 3m
+== php -l (php:8.2-cli-alpine)
+PHP 8.2.36 (cli) (built: Nov 19 2026 14:44:47) (NTS)
+lint ok
+== phpunit (php:8.2-cli-alpine)
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.36
+Configuration: /src/metrics/tests/phpunit.xml
+
+......                                                              6 / 6 (100%)
+
+Time: 00:00.425, Memory: 8.00 MB
+
+OK (6 tests, 34 assertions)
+== php -l (php:8.5-cli-alpine)
+PHP 8.5.13 (cli) (built: Nov 19 2026 14:29:50) (NTS)
+lint ok
+== phpunit (php:8.5-cli-alpine)
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.13
+Configuration: /src/metrics/tests/phpunit.xml
+
+......                                                              6 / 6 (100%)
+
+Time: 00:01.089, Memory: 8.00 MB
+
+OK (6 tests, 34 assertions)
+== vite build
+
+> metrics@0.1.0 build
+> vite --mode production build
+
+Building metrics for production
+
+(!) build.outDir must not be the same directory of root or a parent directory of root as this could cause Vite to overwriting source files with build outputs.
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 79 modules transformed.
+rendering chunks...
+computing gzip size...
+./js/metrics-main.mjs.license    2.10 kB
+./js/metrics-main.mjs          187.86 kB │ gzip: 65.79 kB │ map: 1,941.10 kB
+✓ built in 2.52s
+total 2084
+-rwxrwxrwx 1 gerald gerald  187863 Nov 28 23:54 metrics-main.mjs
+-rwxrwxrwx 1 gerald gerald    2098 Nov 28 23:54 metrics-main.mjs.license
+-rwxrwxrwx 1 gerald gerald 1941102 Nov 28 23:54 metrics-main.mjs.map
+BUILD_EXIT=0
+914e1e13d02f0fc26f5f0e4194e4814811d531140b98d4561e093252fbc5f758  composer.lock
+6dd4175f0d92ff9030f4e82fe45d6c822fdeec3f122106e6b022ad9a9af91acd  package-lock.json
+2ad72f7e2744828bf94041408b91b4cc29acaf7e0071c867321ec4bc6f3635fa  js/metrics-main.mjs
+### tests/smoke/lab_install_smoke.sh (2026-11-28T22:54:21Z)
+== Nextcloud 33 (33.0.11)
+  PASS info.xml valid against server resources/app-info.xsd
+  PASS app:enable metrics
+  PASS app:list: 0.1.0 enabled on node a
+  PASS app:list: 0.1.0 enabled on node b (shared DB/volume)
+  PASS app:getpath
+  PASS no new database tables
+  PASS no background jobs registered (REQ-018)
+  PASS oc_jobs unchanged
+  info appconfig keys: enabled,installed_version,types
+  PASS no AppData folder created
+  PASS no page route yet (GET /apps/metrics/ -> 404)
+  PASS no OCS endpoint (-> 404)
+  PASS app:disable
+  PASS state disabled
+  PASS re-enable
+  PASS state enabled after re-enable
+  PASS app:remove (from enabled state)
+  PASS absent after remove
+  PASS app files removed
+  info core appconfig rows left after remove: enabled=no,installed_version=0.1.0,types=
+  PASS no warnings/errors mentioning metrics in nextcloud.log
+== Nextcloud 34 (34.0.6)
+  PASS info.xml valid against server resources/app-info.xsd
+  PASS app:enable metrics
+  PASS app:list: 0.1.0 enabled on node a
+  PASS app:list: 0.1.0 enabled on node b (shared DB/volume)
+  PASS app:getpath
+  PASS no new database tables
+  PASS no background jobs registered (REQ-018)
+  PASS oc_jobs unchanged
+  info appconfig keys: enabled,installed_version,types
+  PASS no AppData folder created
+  PASS no page route yet (GET /apps/metrics/ -> 404)
+  PASS no OCS endpoint (-> 404)
+  PASS app:disable
+  PASS state disabled
+  PASS re-enable
+  PASS state enabled after re-enable
+  PASS app:remove (from enabled state)
+  PASS absent after remove
+  PASS app files removed
+  info core appconfig rows left after remove: enabled=no,installed_version=0.1.0,types=
+  PASS no warnings/errors mentioning metrics in nextcloud.log
+== Nextcloud 35 (35.0.3)
+  PASS info.xml valid against server resources/app-info.xsd
+  PASS app:enable metrics
+  PASS app:list: 0.1.0 enabled on node a
+  PASS app:list: 0.1.0 enabled on node b (shared DB/volume)
+  PASS app:getpath
+  PASS no new database tables
+  PASS no background jobs registered (REQ-018)
+  PASS oc_jobs unchanged
+  info appconfig keys: enabled,installed_version,types
+  PASS no AppData folder created
+  PASS no page route yet (GET /apps/metrics/ -> 404)
+  PASS no OCS endpoint (-> 404)
+  PASS app:disable
+  PASS state disabled
+  PASS re-enable
+  PASS state enabled after re-enable
+  PASS app:remove (from enabled state)
+  PASS absent after remove
+  PASS app files removed
+  info core appconfig rows left after remove: enabled=no,installed_version=0.1.0,types=
+  PASS no warnings/errors mentioning metrics in nextcloud.log
+== total: 57 passed, 0 failed
+SMOKE_EXIT=0

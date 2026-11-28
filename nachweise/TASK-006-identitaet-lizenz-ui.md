@@ -1,6 +1,6 @@
 # TASK-006 – App-Identität, Lizenz und UI-Referenz
 
-**Status:** Entscheidungsvorlage erstellt – **Freigabe durch Produktverantwortung ausstehend** ([E-07](entscheidungsbedarf.md)). Nichts davon ist entschieden; kein Upload, keine Veröffentlichung.
+**Status:** **Identität, Lizenz, Sprachen und Release-Kanal am 28.11.2026 freigegeben** (E-07 → DEC-032, SRC-003): ID `metrics`, Name „Metrics“, AGPL-3.0-or-later, EN + DE, GitHub Releases. UI-Briefing (Abschnitt 5) bleibt Entwurf (DEC-027 offen für UI-Details/Referenzvergleich). Kein Upload, keine Veröffentlichung.
 **Bezug:** REQ-020, REQ-021, REQ-017 · DEC-027 (open) · RISK-010, RISK-007 · TEST-017 (nicht ausgeführt) · MS-003
 
 ## 1. Referenz-App „ownCloud Metrics“ (Schritt 1, nur lesend)
@@ -49,4 +49,4 @@ Nie initialisierte Konten zeigen gemäß DEC-031 (E-01, Option B) den Text „Ni
 
 ## 6. Abnahmekriterium
 
-„Keine ungeklärten Assets oder Lizenzübernahmen; Name und Releasekanal dokumentiert“ → Assets: keine übernommen (erfüllt); Name, Lizenz und Releasekanal: **nur vorgeschlagen, nicht freigegeben** ⇒ TASK-006 nicht abgeschlossen. TASK-007 bleibt bis zur Freigabe nicht startbereit.
+„Keine ungeklärten Assets oder Lizenzübernahmen; Name und Releasekanal dokumentiert“ → Assets: keine übernommen (erfüllt); Name, Lizenz und Releasekanal: **freigegeben und dokumentiert (DEC-032)** ⇒ Abnahmekriterium erfüllt. Offen bleiben die Repository-/Release-Berechtigungen (Schritt 3) und die Freigabe des UI-Briefings vor TASK-020/021. TASK-007 wurde danach umgesetzt ([TASK-007](TASK-007-grundgeruest.md)).

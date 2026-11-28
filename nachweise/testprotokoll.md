@@ -17,6 +17,16 @@ Alle Tests sind **Prototyp-/Machbarkeitsfälle** gegen Wegwerfcode in `prototype
 
 **TASK-004-Gesamtergebnis Lauf 2:** 78/78 Prüfungen bestanden (26 je Version).
 
+## TASK-007 – App-Gerüst `metrics/` (erste Tests gegen App-Code, 28.11.2026)
+
+Build-Commit: Arbeitsstand vor dem Commit „TASK-007 …“ dieses Repos. Rohprotokoll: `rohdaten/TASK-007-lauf.txt`.
+
+| Test-ID (Plan) | Ausgeführter Fall | Versionen | Ergebnis | Reproduktion |
+|---|---|---|---|---|
+| – (Build) | `php -l`, PHPUnit `AppMetadataTest` (6 Tests: Identität DEC-032, Versionsbereich TASK-001, keine Jobs/Commands/Settings/OpenMetrics/Navigation, keine OCS-Routen, IBootstrap) | PHP 8.2.36 und 8.5.13 | bestanden | `metrics/scripts/build.sh` |
+| – (Build) | `npm ci` + `vite build` aus Lockfile, zweimal | Node 24.22.3 | bestanden; Bundle-Hash identisch | dto. |
+| TEST-015 (Teil) | `info.xml` gegen `resources/app-info.xsd`; Install, Enable (Knoten a+b), Disable, Re-Enable, Remove; keine neuen Tabellen, keine `oc_jobs`-Einträge, kein AppData-Ordner, keine Route, kein OCS-Endpunkt, keine Log-Einträge | 33.0.11 / 34.0.6 / 35.0.3 | **57/57 bestanden** (erster Lauf 46/51: Testskript-Format und `app:remove`-Verhalten auf 33, siehe TASK-007 Befunde 1 und 3) | `metrics/tests/smoke/lab_install_smoke.sh` |
+
 ## Während der Ausführung korrigierte Harness-Defekte (keine Produktbefunde)
 
 1. `lib/base.php` reicht im CLI-Kontext stdout nicht durch ⇒ Ergebnisse als JSON-Datei (`lib/boot.php`, `probe.sh`).
@@ -31,6 +41,10 @@ Alle Tests sind **Prototyp-/Machbarkeitsfälle** gegen Wegwerfcode in `prototype
 
 `python3 nachweise/pruefung/validate_package.py` (WSL, Python 3.12, jsonschema 4.26): **bestanden**, 0 Fehler, 4 Warnungen (Schleifen in FLOW-001/004/005, offene Entscheidungen – identisch zu 1.0). Erster Durchlauf meldete 2 Fehler (FLOW-003/N-008, FLOW-009/N-009); Ursache war die unvollständige Nachbildung der Mermaid-Maskierung von `<`/`>` im Prüfskript selbst (die Labels sind seit 1.0 unverändert). Das Prüfskript wurde korrigiert und die Prüfung wiederholt. Strukturprüfung ist kein Laufzeittest.
 
+## Formale Paketprüfung Paket 1.2 (28.11.2026)
+
+`python3 nachweise/pruefung/validate_package.py --write` (WSL): **bestanden**, 0 Fehler, dieselben 4 Warnungen; 33 Entscheidungen, 3 Quellen; `manifest.json` mit 52 Dateien (App-Code `metrics/`, `prototypes/` und `nachweise/rohdaten/` sind nicht Teil des Manifests).
+
 ## Nicht ausgeführte Tests
 
-TEST-001/002/003/005/008/011/012/013/014/016/017/018/020/021 (keine Implementierung; TEST-017 mangels freigegebenem UI-Briefing), TEST-013 (Cache-Schema/Upgrade), TEST-014 (Last), Mehrhost-Betrieb mit Uhrabweichung, PostgreSQL/Oracle/nginx-FPM.
+TEST-001/002/003/005/008/011/012/013/014/016/017/018/020/021 (Implementierung erst als Gerüst, TASK-007; TEST-017 mangels freigegebenem UI-Briefing), TEST-013 (Cache-Schema/Upgrade), TEST-014 (Last), Mehrhost-Betrieb mit Uhrabweichung, PostgreSQL/Oracle/nginx-FPM.

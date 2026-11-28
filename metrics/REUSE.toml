@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The Metrics app authors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version = 1
+SPDX-PackageName = "metrics"
+SPDX-PackageSupplier = "The Metrics app authors"
+
+[[annotations]]
+path = ["package.json", "package-lock.json", "composer.json", "composer.lock", "l10n/**", "templates/.gitkeep", "l10n/.gitkeep"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The Metrics app authors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
